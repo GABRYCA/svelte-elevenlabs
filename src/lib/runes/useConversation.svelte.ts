@@ -159,6 +159,8 @@ export class ConversationController {
 		{ state: 'pending' | 'settled' | 'stale'; controller: AbortController }
 	>();
 	private currentEventId: number | null = null;
+	private anonymousStreamId: string | null = null;
+	private mutedExplicitlySet = false;
 	private sessionTextOnly: boolean | null = null;
 	private lastUserActivityAt = Number.NEGATIVE_INFINITY;
 	private lastMode: ConversationMode = 'disconnected';
@@ -355,6 +357,7 @@ export class ConversationController {
 		if (audio) void audio.close();
 
 		this.agentStreamIds.clear();
+		this.anonymousStreamId = null;
 		this.abortMCPApprovals();
 		this.latencyStartedAt = null;
 		this.lastInterruptionEventId = Number.NEGATIVE_INFINITY;
@@ -365,6 +368,7 @@ export class ConversationController {
 		this.isListening = false;
 		this.setUserSpeaking(false);
 		this.isMuted = false;
+		this.mutedExplicitlySet = false;
 		this.volume = 0;
 		this.inputVolume = 0;
 		this.outputVolume = 0;
@@ -404,6 +408,7 @@ export class ConversationController {
 	 * @param muted - `true` to stop sending microphone audio.
 	 */
 	setMuted(muted: boolean): void {
+		this.mutedExplicitlySet = true;
 		this.isMuted = muted;
 		this.audio?.setInputMuted(muted);
 		this.isListening = !this.isTextOnly && this.status === 'connected' && !muted;
@@ -640,6 +645,8 @@ export class ConversationController {
 	clearTranscripts(): void {
 		this.transcripts = [];
 		this.agentStreamIds.clear();
+		this.anonymousStreamId = null;
+		this.message = null;
 	}
 
 	/** Clear the last error banner. */
@@ -788,42 +795,46 @@ export class ConversationController {
 	/** Open the socket and wait for the metadata handshake. */
 	private async connect(url: string, token: number): Promise<void> {
 		await new Promise<void>((resolve, reject) => {
-			let socket: WebSocket;
-			try {
-				// The public protocol expects the `convai` subprotocol. Some
-				// self-hosted proxies reject subprotocols, so retry bare.
-				socket = new WebSocket(url, ['convai']);
-			} catch (cause) {
+			let socket: WebSocket | null = null;
+			let settled = false;
+			let opened = false;
+			let triedBare = false;
+
+			const failHandshake = (error: ConversationError): void => {
+				if (settled) return;
+				settled = true;
+				this.clearHandshakeTimer();
 				try {
-					socket = new WebSocket(url);
+					socket?.close(1000, 'Handshake failed');
 				} catch {
-					reject(
+					// Ignore.
+				}
+				reject(error);
+			};
+
+			// The public protocol expects the `convai` subprotocol. Some
+			// self-hosted proxies reject it, which surfaces as an error or
+			// close before the socket ever opens, so retry once without it.
+			const retryBare = (): boolean => {
+				if (triedBare || opened) return false;
+				triedBare = true;
+				opened = false;
+				try {
+					const bare = new WebSocket(url);
+					socket = bare;
+					this.socket = bare;
+					attach(bare);
+					return true;
+				} catch (cause) {
+					failHandshake(
 						new ConversationError(
 							'connection-failed',
 							'Could not create the WebSocket connection. Check the signed URL or agent ID.',
 							cause
 						)
 					);
-					return;
+					return false;
 				}
-			}
-
-			this.socket = socket;
-			let settled = false;
-
-			const failHandshake = (error: ConversationError): void => {
-				if (settled) return;
-				settled = true;
-				if (this.handshakeTimer) {
-					clearTimeout(this.handshakeTimer);
-					this.handshakeTimer = null;
-				}
-				try {
-					socket.close(1000, 'Handshake failed');
-				} catch {
-					// Ignore.
-				}
-				reject(error);
 			};
 
 			this.handshakeTimer = setTimeout(() => {
@@ -835,92 +846,113 @@ export class ConversationController {
 				);
 			}, HANDSHAKE_TIMEOUT_MS);
 
-			socket.addEventListener('open', () => {
-				this.debugLog('socket:open', 'WebSocket open; sending initiation payload.');
-				const initiation: ClientEvent = {
-					type: 'conversation_initiation_client_data',
-					conversation_config_override: this.buildOverrides(),
-					dynamic_variables: this.options.dynamicVariables,
-					user_id: this.options.userId
-				};
-				if (!this.send(initiation)) {
-					failHandshake(
-						new ConversationError(
-							'connection-failed',
-							'The WebSocket opened but the initiation payload could not be sent.'
-						)
-					);
-				}
-			});
-
-			socket.addEventListener('message', (event: MessageEvent<unknown>) => {
-				const parsed = parseServerEvent(event.data);
-				if (!parsed) {
-					this.debugLog('socket:message', 'Ignored an unknown or malformed server event.');
-					return;
-				}
-
-				this.options.onIncomingEvent?.(parsed);
-
-				if (parsed.type === 'conversation_initiation_metadata' && !settled) {
-					settled = true;
-					if (this.handshakeTimer) {
-						clearTimeout(this.handshakeTimer);
-						this.handshakeTimer = null;
-					}
-					void this.handleMetadata(parsed, token).then(resolve, reject);
-					return;
-				}
-
-				if (token === this.sessionToken) {
-					void this.dispatch(parsed).catch((cause: unknown) => {
-						if (token !== this.sessionToken) return;
-						this.debugLog('socket:event', 'Failed to handle a server event.', {
-							type: parsed.type,
-							error: cause instanceof Error ? cause.message : String(cause)
-						});
-						this.publishError(
+			const attach = (current: WebSocket): void => {
+				current.addEventListener('open', () => {
+					if (current !== socket) return;
+					opened = true;
+					this.debugLog('socket:open', 'WebSocket open; sending initiation payload.');
+					const initiation: ClientEvent = {
+						type: 'conversation_initiation_client_data',
+						conversation_config_override: this.buildOverrides(),
+						dynamic_variables: this.options.dynamicVariables,
+						user_id: this.options.userId
+					};
+					if (!this.send(initiation)) {
+						failHandshake(
 							new ConversationError(
-								'protocol-error',
-								'The agent sent an event this client could not read. Restart the session if audio stops.'
+								'connection-failed',
+								'The WebSocket opened but the initiation payload could not be sent.'
 							)
 						);
-					});
-				}
-			});
+					}
+				});
 
-			socket.addEventListener('error', () => {
-				this.debugLog('socket:error', 'The browser reported a WebSocket error.');
-				if (!settled) {
-					failHandshake(
+				current.addEventListener('message', (event: MessageEvent<unknown>) => {
+					if (current !== socket || token !== this.sessionToken) return;
+					const parsed = parseServerEvent(event.data);
+					if (!parsed) {
+						this.debugLog('socket:message', 'Ignored an unknown or malformed server event.');
+						return;
+					}
+
+					this.options.onIncomingEvent?.(parsed);
+
+					if (parsed.type === 'conversation_initiation_metadata' && !settled) {
+						settled = true;
+						// The handshake timer stays armed until handleMetadata
+						// finishes starting the microphone.
+						void this.handleMetadata(parsed, token).then(resolve, reject);
+						return;
+					}
+
+					if (token === this.sessionToken) {
+						void this.dispatch(parsed).catch((cause: unknown) => {
+							if (token !== this.sessionToken) return;
+							this.debugLog('socket:event', 'Failed to handle a server event.', {
+								type: parsed.type,
+								error: cause instanceof Error ? cause.message : String(cause)
+							});
+							this.publishError(
+								new ConversationError(
+									'protocol-error',
+									'The agent sent an event this client could not read. Restart the session if audio stops.'
+								)
+							);
+						});
+					}
+				});
+
+				current.addEventListener('error', () => {
+					if (current !== socket) return;
+					this.debugLog('socket:error', 'The browser reported a WebSocket error.');
+					if (!settled && retryBare()) return;
+					if (!settled) {
+						failHandshake(
+							new ConversationError(
+								'connection-failed',
+								'Could not connect to ElevenLabs. Check your network connection, agent ID, and signed URL.'
+							)
+						);
+					}
+				});
+
+				current.addEventListener('close', (event: CloseEvent) => {
+					if (current !== socket) return;
+
+					if (!settled) {
+						if (retryBare()) return;
+						failHandshake(
+							new ConversationError('connection-failed', closeMessage(event.code, event.reason), {
+								code: event.code,
+								reason: event.reason
+							})
+						);
+						return;
+					}
+
+					this.handleDisconnect(event, token);
+				});
+			};
+
+			try {
+				socket = new WebSocket(url, ['convai']);
+			} catch (cause) {
+				try {
+					socket = new WebSocket(url);
+					triedBare = true;
+				} catch {
+					reject(
 						new ConversationError(
 							'connection-failed',
-							'Could not connect to ElevenLabs. Check your network connection, agent ID, and signed URL.'
+							'Could not create the WebSocket connection. Check the signed URL or agent ID.',
+							cause
 						)
-					);
-				}
-			});
-
-			socket.addEventListener('close', (event: CloseEvent) => {
-				if (this.handshakeTimer) {
-					clearTimeout(this.handshakeTimer);
-					this.handshakeTimer = null;
-				}
-
-				if (!settled) {
-					failHandshake(
-						new ConversationError('connection-failed', closeMessage(event.code, event.reason), {
-							code: event.code,
-							reason: event.reason
-						})
 					);
 					return;
 				}
-
-				if (this.socket === socket) {
-					this.handleDisconnect(event, token);
-				}
-			});
+			}
+			this.socket = socket;
+			attach(socket);
 		});
 	}
 
@@ -941,23 +973,25 @@ export class ConversationController {
 		let inputFormat: AudioFormatId | null;
 		let outputFormat: AudioFormatId | null;
 
-		if (textOnly) {
-			inputFormat = metadata.user_input_audio_format ?? null;
-			outputFormat = metadata.agent_output_audio_format ?? null;
-		} else {
-			try {
+		try {
+			if (textOnly) {
+				inputFormat = metadata.user_input_audio_format ?? null;
+				outputFormat = metadata.agent_output_audio_format ?? null;
+				if (inputFormat) parseAudioFormat(inputFormat);
+				if (outputFormat) parseAudioFormat(outputFormat);
+			} else {
 				inputFormat = metadata.user_input_audio_format ?? 'pcm_16000';
 				outputFormat = metadata.agent_output_audio_format ?? 'pcm_16000';
 				// Validate early so an unsupported format fails with a clear message.
 				parseAudioFormat(inputFormat);
 				parseAudioFormat(outputFormat);
-			} catch (cause) {
-				throw new ConversationError(
-					'protocol-error',
-					'The agent negotiated an audio format this browser cannot play.',
-					cause
-				);
 			}
+		} catch (cause) {
+			throw new ConversationError(
+				'protocol-error',
+				'The agent negotiated an audio format this browser cannot play.',
+				cause
+			);
 		}
 
 		if (token !== this.sessionToken) return;
@@ -969,10 +1003,10 @@ export class ConversationController {
 		this.options.onConversationId?.(metadata.conversation_id);
 
 		if (textOnly) {
+			this.clearHandshakeTimer();
 			this.setStatus('connected');
 			this.isListening = false;
 			this.latencyStartedAt = performance.now();
-			this.setCanSendFeedback(true);
 			this.options.onConnect?.({ conversationId: metadata.conversation_id });
 			this.debugLog('session:ready', 'Text only conversation metadata negotiated.', {
 				conversationId: metadata.conversation_id
@@ -987,10 +1021,10 @@ export class ConversationController {
 		await this.audio.startInput(inputFormat as AudioFormatId);
 		if (token !== this.sessionToken) return;
 
+		this.clearHandshakeTimer();
 		this.setStatus('connected');
 		this.isListening = !this.isMuted;
 		this.latencyStartedAt = performance.now();
-		this.setCanSendFeedback(true);
 		this.options.onConnect?.({ conversationId: metadata.conversation_id });
 		this.debugLog('session:ready', 'Conversation metadata negotiated.', {
 			conversationId: metadata.conversation_id,
@@ -1112,8 +1146,10 @@ export class ConversationController {
 		const payload = event.agent_response_event;
 		const text = payload.agent_response.trim();
 		this.currentEventId = payload.event_id;
+		this.setCanSendFeedback(true);
 		if (!text) return;
-		const responseId = payload.response_id ?? `event-${payload.event_id}`;
+		const responseId = payload.response_id ?? this.anonymousStreamId ?? `event-${payload.event_id}`;
+		this.anonymousStreamId = null;
 		const id = this.agentStreamIds.get(responseId) ?? `agent-${responseId}`;
 		this.agentStreamIds.set(responseId, id);
 		this.upsertTranscript(id, 'agent', text, true, payload.event_id, {
@@ -1134,7 +1170,7 @@ export class ConversationController {
 		this.options.onAgentResponseCorrection?.(payload);
 		const corrected = payload.corrected_agent_response.trim();
 		if (!corrected) return;
-		const responseId = payload.response_id ?? `event-${payload.event_id}`;
+		const responseId = payload.response_id ?? this.anonymousStreamId ?? `event-${payload.event_id}`;
 		const id = this.agentStreamIds.get(responseId) ?? `agent-${responseId}`;
 		this.agentStreamIds.set(responseId, id);
 		this.upsertTranscript(id, 'agent', corrected, true, payload.event_id, { responseId });
@@ -1144,7 +1180,13 @@ export class ConversationController {
 	private handleAgentPart(event: Extract<ServerEvent, { type: 'agent_chat_response_part' }>): void {
 		const part = event.text_response_part;
 		this.options.onAgentChatResponsePart?.(part);
-		const responseId = part.response_id ?? `event-${part.event_id}`;
+		// Parts of one streamed response carry different event ids, so an
+		// omitted response_id needs a key minted at the start part and
+		// reused until the stop part arrives.
+		if (!part.response_id && (part.type === 'start' || !this.anonymousStreamId)) {
+			this.anonymousStreamId = `event-${part.event_id}`;
+		}
+		const responseId = part.response_id ?? this.anonymousStreamId ?? `event-${part.event_id}`;
 		const id = this.agentStreamIds.get(responseId) ?? `agent-${responseId}`;
 		this.agentStreamIds.set(responseId, id);
 		const existing = this.transcripts.find((message) => message.id === id);
@@ -1185,6 +1227,7 @@ export class ConversationController {
 		if (existing) {
 			this.updateTranscript(id, { isFinal: true, eventId: part.event_id });
 		}
+		if (!part.response_id) this.anonymousStreamId = null;
 	}
 
 	/** Flush playback when the server detects an interruption. */
@@ -1264,7 +1307,10 @@ export class ConversationController {
 		}
 
 		const handler = this.options.onMCPToolApprovalRequest;
-		if (!handler || this.status !== 'connected') return;
+		// A request can land while the handshake is still finishing (the
+		// microphone is starting). Dropping it would leave the call
+		// unanswered, so only a disconnected controller stays out.
+		if (!handler || this.status === 'disconnected') return;
 		if (this.mcpApprovals.has(call.tool_call_id)) {
 			this.debugLog('tool:mcp', 'Ignored a repeated MCP approval request.', {
 				toolCallId: call.tool_call_id
@@ -1449,6 +1495,7 @@ export class ConversationController {
 
 		const expected = this.intentionalClose || event.code === 1000;
 		this.agentStreamIds.clear();
+		this.anonymousStreamId = null;
 		this.abortMCPApprovals();
 		this.latencyStartedAt = null;
 		this.currentEventId = null;
@@ -1463,6 +1510,7 @@ export class ConversationController {
 		this.contextUsage = null;
 		this.setCanSendFeedback(false);
 		this.isMuted = false;
+		this.mutedExplicitlySet = false;
 		this.conversationId = null;
 		this.inputAudioFormat = null;
 		this.outputAudioFormat = null;
@@ -1499,6 +1547,7 @@ export class ConversationController {
 		if (audio) void audio.close();
 
 		this.agentStreamIds.clear();
+		this.anonymousStreamId = null;
 		this.abortMCPApprovals();
 		this.latencyStartedAt = null;
 		this.currentEventId = null;
@@ -1507,6 +1556,7 @@ export class ConversationController {
 		this.isListening = false;
 		this.setUserSpeaking(false);
 		this.isMuted = false;
+		this.mutedExplicitlySet = false;
 		this.volume = 0;
 		this.inputVolume = 0;
 		this.outputVolume = 0;
@@ -1523,6 +1573,18 @@ export class ConversationController {
 
 	/** Report a non-fatal audio problem without dropping the session. */
 	private handleAudioError(error: AudioManagerError): void {
+		// The worklet fallback already recovered on a second capture path,
+		// so a blocked worklet alone must not raise a persistent banner.
+		if (error.code === 'worklet-failed') {
+			this.debugLog(
+				'audio:worklet',
+				'AudioWorklet capture was blocked; using the fallback processor.',
+				{
+					error: error.message
+				}
+			);
+			return;
+		}
 		this.publishError(this.toAudioConversationError(error, 'audio-failed'));
 	}
 
@@ -1549,6 +1611,12 @@ export class ConversationController {
 				return new ConversationError('not-supported', cause.message, cause);
 			case 'device-switch-failed':
 				return new ConversationError('device-switch-failed', cause.message, cause);
+			case 'context-failed':
+			case 'worklet-failed':
+			case 'decode-failed':
+			case 'unsupported-format':
+			case 'closed':
+				return new ConversationError('audio-failed', cause.message, cause);
 			default:
 				return new ConversationError(fallback, cause.message, cause);
 		}
@@ -1588,7 +1656,12 @@ export class ConversationController {
 		this.transcripts.push(message);
 		const cap = Math.max(20, this.options.maxTranscripts ?? 250);
 		if (this.transcripts.length > cap) {
-			this.transcripts.splice(0, this.transcripts.length - cap);
+			const evicted = this.transcripts.splice(0, this.transcripts.length - cap);
+			// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Internal eviction lookup is not rendered.
+			const evictedIds = new Set(evicted.map((entry) => entry.id));
+			for (const [streamId, transcriptId] of this.agentStreamIds) {
+				if (evictedIds.has(transcriptId)) this.agentStreamIds.delete(streamId);
+			}
 		}
 		this.notifyTranscript(message);
 	}
@@ -1620,7 +1693,7 @@ export class ConversationController {
 
 	/** Invoke the optional transcript callbacks and update the latest message. */
 	private notifyTranscript(message: TranscriptMessage): void {
-		this.message = message;
+		this.message = this.transcripts.at(-1) ?? message;
 		this.options.onTranscript?.(message);
 		this.options.onMessage?.(message);
 	}
@@ -1641,6 +1714,7 @@ export class ConversationController {
 			this.transcripts = [];
 		}
 		this.agentStreamIds.clear();
+		this.anonymousStreamId = null;
 		this.abortMCPApprovals();
 		this.error = null;
 		this.errorCode = null;
@@ -1660,7 +1734,7 @@ export class ConversationController {
 		this.setSpeaking(false);
 		this.isListening = false;
 		this.setUserSpeaking(false);
-		this.isMuted = this.options.micMuted === true;
+		this.isMuted = this.mutedExplicitlySet ? this.isMuted : this.options.micMuted === true;
 		this.volume = 0;
 		this.inputVolume = 0;
 		this.outputVolume = 0;
@@ -1683,7 +1757,11 @@ export class ConversationController {
 		this.lastErrorAt = now;
 
 		console.error(`[svelte-elevenlabs] ${error.message}`, error.cause ?? '');
-		this.options.onError?.(error);
+		try {
+			this.options.onError?.(error);
+		} catch {
+			// A throwing listener must not turn a published failure into a rejection.
+		}
 	}
 
 	/** Set status and notify the consumer once per transition. */
@@ -1737,12 +1815,17 @@ export class ConversationController {
 		};
 	}
 
-	/** Clear handshake and keep-alive timers. */
-	private clearTimers(): void {
+	/** Clear only the handshake timer, leaving keep-alive timers alone. */
+	private clearHandshakeTimer(): void {
 		if (this.handshakeTimer) {
 			clearTimeout(this.handshakeTimer);
 			this.handshakeTimer = null;
 		}
+	}
+
+	/** Clear handshake and keep-alive timers. */
+	private clearTimers(): void {
+		this.clearHandshakeTimer();
 		for (const timer of this.pingTimers) {
 			clearTimeout(timer);
 		}
@@ -1770,7 +1853,11 @@ export class ConversationController {
 		if (!this.options.debug) return;
 		const event: DebugEvent = { kind, message, data };
 		console.debug(`[svelte-elevenlabs] ${message}`, data ?? '');
-		this.options.onDebug?.(event);
+		try {
+			this.options.onDebug?.(event);
+		} catch {
+			// Diagnostics must never break the session they describe.
+		}
 	}
 
 	/** Convert unknown failures into a public, typed error. */

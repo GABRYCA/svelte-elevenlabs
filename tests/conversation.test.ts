@@ -3,10 +3,15 @@ import {
 	createConversation,
 	type ConversationController
 } from '../src/lib/runes/useConversation.svelte.js';
+import { AudioManagerError } from '../src/lib/audio/audioManager.js';
 import type {
+	AgentChatResponsePartServerEvent,
+	AgentResponseCorrectionServerEvent,
+	AgentResponseServerEvent,
 	ClientEvent,
 	ClientToolCallServerEvent,
 	ConversationError,
+	ConversationErrorCode,
 	McpToolCallServerEvent,
 	TranscriptMessage
 } from '../src/lib/types/index.js';
@@ -15,6 +20,14 @@ interface ControllerInternals {
 	send: (event: ClientEvent) => boolean;
 	currentEventId: number | null;
 	sessionTextOnly: boolean | null;
+	agentStreamIds: Map<string, string>;
+	resetForStart: () => void;
+	pushTranscript: (message: TranscriptMessage) => void;
+	handleAudioError: (error: AudioManagerError) => void;
+	toAudioConversationError: (cause: unknown, fallback: ConversationErrorCode) => ConversationError;
+	handleAgentResponse: (event: AgentResponseServerEvent) => void;
+	handleAgentCorrection: (event: AgentResponseCorrectionServerEvent) => void;
+	handleAgentPart: (event: AgentChatResponsePartServerEvent) => void;
 	handleClientToolCall: (event: ClientToolCallServerEvent) => Promise<void>;
 	handleMCPToolCall: (event: McpToolCallServerEvent) => Promise<void>;
 }
@@ -457,5 +470,186 @@ describe('ConversationController state', () => {
 		expect(conversation.outputGain).toBe(1);
 
 		conversation.destroy();
+	});
+
+	it('clears the latest message together with the transcripts', () => {
+		const conversation = createConversation();
+		internals(conversation).handleAgentResponse({
+			type: 'agent_response',
+			agent_response_event: { agent_response: 'Latest reply', event_id: 9 }
+		});
+		expect(conversation.message?.text).toBe('Latest reply');
+
+		conversation.clearTranscripts();
+		expect(conversation.transcripts).toEqual([]);
+		expect(conversation.message).toBeNull();
+
+		conversation.destroy();
+	});
+
+	it('makes feedback available only after an agent response', () => {
+		const conversation = createConversation();
+		expect(conversation.canSendFeedback).toBe(false);
+
+		internals(conversation).handleAgentResponse({
+			type: 'agent_response',
+			agent_response_event: { agent_response: 'Reply', event_id: 3 }
+		});
+
+		expect(conversation.canSendFeedback).toBe(true);
+		conversation.destroy();
+	});
+
+	it('keeps the latest message when an older entry is corrected', () => {
+		const conversation = createConversation();
+		const controller = internals(conversation);
+		controller.handleAgentResponse({
+			type: 'agent_response',
+			agent_response_event: { agent_response: 'First', event_id: 1 }
+		});
+		controller.handleAgentResponse({
+			type: 'agent_response',
+			agent_response_event: { agent_response: 'Second', event_id: 2 }
+		});
+
+		controller.handleAgentCorrection({
+			type: 'agent_response_correction',
+			agent_response_correction_event: {
+				original_agent_response: 'First',
+				corrected_agent_response: 'First, corrected',
+				event_id: 1
+			}
+		});
+
+		expect(conversation.transcripts[0]?.text).toBe('First, corrected');
+		expect(conversation.message?.text).toBe('Second');
+		conversation.destroy();
+	});
+
+	it('merges anonymous streaming parts into one transcript entry', () => {
+		const conversation = createConversation();
+		const controller = internals(conversation);
+		const part = (
+			type: 'start' | 'delta' | 'stop',
+			text: string,
+			event_id: number
+		): AgentChatResponsePartServerEvent => ({
+			type: 'agent_chat_response_part',
+			text_response_part: { type, text, event_id }
+		});
+
+		controller.handleAgentPart(part('start', 'Hel', 10));
+		controller.handleAgentPart(part('delta', 'lo', 11));
+		controller.handleAgentPart(part('stop', '', 12));
+
+		expect(conversation.transcripts).toHaveLength(1);
+		expect(conversation.transcripts[0]).toMatchObject({ text: 'Hello', isFinal: true });
+		conversation.destroy();
+	});
+
+	it('evicts stream ids together with capped transcripts', () => {
+		const conversation = createConversation({ maxTranscripts: 20 });
+		const controller = internals(conversation);
+
+		for (let index = 0; index < 21; index += 1) {
+			const id = `agent-${index}`;
+			controller.agentStreamIds.set(`event-${index}`, id);
+			controller.pushTranscript({
+				id,
+				role: 'agent',
+				text: `Entry ${index}`,
+				isFinal: true,
+				timestamp: index
+			});
+		}
+
+		expect(conversation.transcripts).toHaveLength(20);
+		expect(controller.agentStreamIds.has('event-0')).toBe(false);
+		expect(controller.agentStreamIds.has('event-20')).toBe(true);
+		conversation.destroy();
+	});
+
+	it('settles MCP approvals that arrive while connecting', async () => {
+		const handler = vi.fn(async () => false);
+		const conversation = createConversation({ onMCPToolApprovalRequest: handler });
+		const sent: ClientEvent[] = [];
+		const controller = internals(conversation);
+		controller.send = (event) => {
+			sent.push(event);
+			return true;
+		};
+		conversation.status = 'connecting';
+
+		await controller.handleMCPToolCall({
+			type: 'mcp_tool_call',
+			mcp_tool_call: {
+				service_id: 'service_1',
+				tool_call_id: 'mcp_early',
+				tool_name: 'send_email',
+				parameters: {},
+				state: 'awaiting_approval'
+			}
+		});
+
+		expect(handler).toHaveBeenCalledOnce();
+		expect(sent).toEqual([
+			{ type: 'mcp_tool_approval_result', tool_call_id: 'mcp_early', is_approved: false }
+		]);
+		conversation.destroy();
+	});
+
+	it('keeps an explicit pre-start mute when the session resets', () => {
+		const muted = createConversation({ micMuted: false });
+		muted.setMuted(true);
+		internals(muted).resetForStart();
+		expect(muted.isMuted).toBe(true);
+		muted.destroy();
+
+		const unmuted = createConversation({ micMuted: true });
+		unmuted.setMuted(false);
+		internals(unmuted).resetForStart();
+		expect(unmuted.isMuted).toBe(false);
+		unmuted.destroy();
+	});
+
+	it('maps audio graph failures to audio-failed instead of the fallback', () => {
+		const conversation = createConversation();
+		const controller = internals(conversation);
+
+		for (const code of [
+			'context-failed',
+			'decode-failed',
+			'unsupported-format',
+			'closed'
+		] as const) {
+			const mapped = controller.toAudioConversationError(
+				new AudioManagerError(code, 'Audio problem.'),
+				'connection-failed'
+			);
+			expect(mapped.code).toBe('audio-failed');
+		}
+		conversation.destroy();
+	});
+
+	it('does not publish a banner for a recovered worklet fallback', () => {
+		const conversation = createConversation();
+		internals(conversation).handleAudioError(
+			new AudioManagerError('worklet-failed', 'AudioWorklet capture was blocked.')
+		);
+
+		expect(conversation.error).toBeNull();
+		expect(conversation.errorCode).toBeNull();
+		conversation.destroy();
+	});
+
+	it('does not reject the start promise when the error listener throws', async () => {
+		const onError = vi.fn(() => {
+			throw new Error('Listener failed.');
+		});
+		const conversation = createConversation({ onError });
+		conversation.destroy();
+
+		await expect(conversation.startConversation('agent_abc123')).resolves.toBeUndefined();
+		expect(onError).toHaveBeenCalled();
 	});
 });

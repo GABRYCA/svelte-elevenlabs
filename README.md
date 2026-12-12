@@ -8,7 +8,7 @@ A live session recorded from the showcase at `/demo`. Click the preview for the 
 
 A Svelte 5 library and SvelteKit 3 showcase for ElevenLabs Conversational AI. One controller opens a low-latency voice or text session, exposes reactive call state, streams PCM audio over a WebSocket, and releases its sockets, media tracks, audio nodes, and timers on teardown.
 
-The showcase server and package tooling run on **Node 22.17 or newer** and **Bun 1.4 or newer**. The controller and components run in the browser. Built with **Svelte 5**, **SvelteKit 3**, **TypeScript**, and **TailwindCSS 4**.
+The showcase server and package tooling run on **Node 22.17 or newer** and **Bun 1.4 or newer**. Repository checks use the **Bun 1.4.4** built-in formatter and type checker, with a Prettier fallback for older Bun 1.4 releases. The published package and the app runtime keep working on Bun 1.4 and Node 22.17. The controller and components run in the browser. Built with **Svelte 5**, **SvelteKit 3**, **TypeScript**, and **TailwindCSS 4**.
 
 - **Controller-first state:** `status`, `isSpeaking`, `isListening`, `volume`, `transcripts`, and `error` update directly in your markup.
 - **Signed URLs without leaks:** the API key stays in the SvelteKit server process. The browser receives only a short-lived URL.
@@ -62,6 +62,12 @@ The files are prerendered, so they exist in the Node, Bun, and static Pages buil
 
 The agent kit is a shorter, decision-focused companion for project work. It installs into the consumer project instead of replacing these endpoints.
 
+### Markdown docs folder, Docs7, and Context7
+
+The same topics also live as plain Markdown in the [`docs`](docs/index.md) folder at the repository root, one file per page with frontmatter titles and descriptions. [`docs/docs.json`](docs/docs.json) is the Docs7 site config for that folder: site name, favicon, grouped navigation, sidebar filtering, and the Markdown instructions served to agents. [`context7.json`](context7.json) registers the folder as the Context7 library `/gabryca/svelte-elevenlabs`, limits parsing to `docs`, and excludes `docs/media`.
+
+You can preview the Docs7 site locally with `npx @upstash/docs7 dev docs` (Node 20.19 or newer). Publishing the site is a dashboard step after the push: Library Owners, add this repository, production branch `main`, docs path `docs`. Pushes that touch the docs trigger [`.github/workflows/context7-refresh.yml`](.github/workflows/context7-refresh.yml), which refreshes the Context7 library when the `CONTEXT7_API_KEY` repository secret is set. Without the secret the step is skipped and pushes stay green. The offline test suite checks that the navigation matches the files, internal links resolve, and the version stated in [`docs/index.md`](docs/index.md) matches `package.json`.
+
 ## Agent kit
 
 The package ships a canonical guide for coding agents and a small installer that writes it into the file each tool already reads.
@@ -92,15 +98,15 @@ The showcase includes a focus view at [gabryca.github.io/svelte-elevenlabs/demo]
 
 ## Requirements
 
-| Requirement | Version or note                                                             |
-| ----------- | --------------------------------------------------------------------------- |
-| Node        | **22.17 or newer** for the server build and package tooling                 |
-| Bun         | **1.4 or newer** for installs, scripts, and the optional Bun server adapter |
-| Svelte      | **5.x** peer dependency                                                     |
-| SvelteKit   | **3.x** for the included showcase. The controller itself only needs Svelte. |
-| TypeScript  | Strict mode with no implicit `any`                                          |
-| Browser     | WebSocket; for voice, Web Audio, `getUserMedia`, and a secure context       |
-| ElevenLabs  | An agent id and, for signed mode, a workspace API key                       |
+| Requirement | Version or note                                                                                       |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| Node        | **22.17 or newer** for the server build and package tooling                                           |
+| Bun         | **1.4 or newer** for the package. Repository checks use **1.4.4** features, with a Prettier fallback. |
+| Svelte      | **5.x** peer dependency                                                                               |
+| SvelteKit   | **3.x** for the included showcase. The controller itself only needs Svelte.                           |
+| TypeScript  | Strict mode with no implicit `any`                                                                    |
+| Browser     | WebSocket; for voice, Web Audio, `getUserMedia`, and a secure context                                 |
+| ElevenLabs  | An agent id and, for signed mode, a workspace API key                                                 |
 
 The microphone requires **HTTPS or localhost**. Browsers block `getUserMedia` in insecure contexts. The library reports this as a clear `insecure-context` error instead of failing silently.
 
@@ -351,7 +357,7 @@ The demo reads public values through SvelteKit 3's explicit environment contract
 
 ## GitHub automation
 
-The repository ships two workflows. Both install Bun 1.4.3 and use the current major versions of the official GitHub Actions.
+The repository ships three workflows. The release and pull request workflows install Bun 1.4.4 and use the current major versions of the official GitHub Actions.
 
 ### Release and Pages
 
@@ -383,7 +389,11 @@ Do not add `ELEVENLABS_API_KEY` to repository variables, Pages secrets, or any `
 
 ### Pull request CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pull requests and manual dispatch. It type-checks Svelte and TypeScript, runs the offline test suite, checks formatting and lint, builds the Node app and package, and builds the static demo. A second job runs the same offline suite under Node 22.17, the minimum supported Node version. Live ElevenLabs tests are never enabled in CI.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pull requests and manual dispatch. It runs the fast `bun check --no-script` TypeScript pass first, then the full Svelte and TypeScript check, the offline test suite, `bun fmt` with ESLint, the Prettier fallback check, the Node app and package build, and the static demo build. A second job runs the same offline suite under Node 22.17, the minimum supported Node version, then smoke tests the Node server. A third job builds the Bun server and smoke tests it with Bun 1.4.4. Live ElevenLabs tests are never enabled in CI.
+
+### Context7 refresh
+
+[`.github/workflows/context7-refresh.yml`](.github/workflows/context7-refresh.yml) runs on pushes to `main` when `docs`, `README.md`, `context7.json`, `package.json`, `src/lib`, the generated reference, the signed URL route, or the agent guide change. It posts a refresh for the Context7 library `/gabryca/svelte-elevenlabs`. The step runs only when the `CONTEXT7_API_KEY` repository secret is set, so forks without the secret stay green and simply skip the refresh.
 
 ## API reference
 
@@ -631,7 +641,7 @@ The default suite is offline and deterministic:
 bun run test
 ```
 
-It covers audio format parsing, resampling, PCM16 and µ-law encoding and decoding, `AudioManager` browser guards, device enumeration guards, protocol parsing, target validation, URL normalization, server locations, close messages, error classes, the signed URL route, and reactive controller state. Controller coverage includes text only guards, feedback, user activity throttling, client tools, MCP approvals, volume clamping, and mode transitions. Vitest runs in the Node environment with the Svelte plugin, so controller modules compile without a browser. No microphone, Web Audio, network, or API key is required.
+It covers audio format parsing, resampling, PCM16 and µ-law encoding and decoding, `AudioManager` browser guards, device enumeration guards, protocol parsing, target validation, URL normalization, server locations, close messages, error classes, the signed URL route, reactive controller state, and the Docs7 and Context7 configuration (navigation against files on disk, frontmatter, internal links, and the version stated in `docs/index.md`). Controller coverage includes text only guards, feedback, user activity throttling, client tools, MCP approvals, volume clamping, and mode transitions. Vitest runs in the Node environment with the Svelte plugin, so controller modules compile without a browser. No microphone, Web Audio, network, or API key is required.
 
 Live tests are opt-in because they consume ElevenLabs quota and are not part of the default suite, CI, or the release workflow:
 
@@ -655,21 +665,30 @@ The live suite checks agent REST access and signed URL minting. Set `ELEVENLABS_
 
 ## Development
 
-Bun 1.4 or newer is required for the repository scripts. Node 22.17 or newer is supported for running the default server output.
+Bun 1.4.4 or newer is the supported toolchain for repository checks. The published package and the default server output still support Bun 1.4 or newer and Node 22.17 or newer. The Prettier scripts stay available for contributors on Bun 1.4.0 to 1.4.3 and as a compatibility cross-check in CI.
 
 ```sh
 bun install
-bun run dev          # showcase at http://localhost:5173
-bun run check        # strict TypeScript and Svelte diagnostics
-bun run test         # offline Vitest suite
-bun run test:live    # opt-in ElevenLabs API tests
-bun run build        # Node app build, package prepack, and publint
-bun run build:pages  # static GitHub Pages build
-bun run build:bun    # optional Bun server build
-bun run prepack      # package-only build
-bun run lint         # Prettier and ESLint
-bun run format
+bun run dev              # showcase at http://localhost:5173
+bun run check:types      # fast TypeScript check with bun check
+bun run check            # strict TypeScript and Svelte diagnostics
+bun run test             # offline Vitest suite
+bun run test:live        # opt-in ElevenLabs API tests
+bun run build            # Node app build, package prepack, and publint
+bun run build:pages      # static GitHub Pages build
+bun run build:bun        # optional Bun server build
+bun run test:server:node # Node build plus route smoke test
+bun run test:server:bun  # Bun adapter build plus route smoke test
+bun run prepack          # package-only build
+bun run lint             # bun fmt --check and ESLint
+bun run format           # bun fmt
+bun run lint:prettier    # Prettier and ESLint fallback
+bun run format:prettier  # Prettier fallback
 ```
+
+`bun fmt` and `bun check` are new in Bun 1.4.4. The formatter reads the existing `prettier.config.js`, including Svelte and Tailwind class ordering, so the Prettier fallback produces the same result. The type checker is a TypeScript-only pass. `bun run check` remains the full Svelte-aware gate. `bunfig.toml` sets a three day minimum release age for newly resolved dependencies, while versions already pinned in `bun.lock` stay unchanged.
+
+[`scripts/smoke-server.mjs`](scripts/smoke-server.mjs) starts a built server with the current runtime and probes `/`, `/llms.txt`, and the signed URL error path. Run it directly with Node or Bun after a build when you need a quick production check.
 
 The project uses SvelteKit 3, whose Vite configuration lives in `vite.config.ts`. There is no `svelte.config.js`. Route-level prerendering is enabled only for the Pages mode in `src/routes/+layout.ts`.
 
@@ -683,10 +702,21 @@ agent-kit/
   README.md                       # install notes and target table
 bin/
   svelte-elevenlabs.js            # dependency free agents CLI
+bunfig.toml                       # Bun dependency install defaults
+context7.json                     # Context7 parsing for the docs folder
+docs/
+  index.md                        # Docs7 and Context7 Markdown pages
+  install.md quickstart.md sessions.md audio.md client-tools.md
+  components.md signed-urls.md agents.md api-reference.md
+  troubleshooting.md faq.md development.md
+  docs.json                       # Docs7 site config and navigation
+  favicon.svg
 docs/media/
   conversation-widget-demo.gif    # README preview
   conversation-widget-demo.mp4    # clip with sound
   conversation-widget-demo-poster.jpg
+scripts/
+  smoke-server.mjs                # Node and Bun production route smoke test
 src/
   env.ts                          # explicit public demo env for SvelteKit 3
   lib/
@@ -708,11 +738,11 @@ src/
     api/signed-url/+server.ts     # server-only signed URL exchange
 ```
 
-The published tarball contains `dist`, `agent-kit`, `bin`, `README.md`, and `LICENSE`. The showcase in `src` and the media in `docs` stay in the repository.
+The published tarball contains `dist`, `agent-kit`, `bin`, the Markdown pages and config in `docs`, `README.md`, and `LICENSE`. The showcase in `src` and the media in `docs/media` stay in the repository.
 
 ## Publishing
 
-The package version is `0.6.1`. `prepack` runs `svelte-kit sync`, `svelte-package`, and `publint`, so `dist` is rebuilt from source before every publish.
+The package version is `0.6.2`. `prepack` runs `svelte-kit sync`, `svelte-package`, and `publint`, so `dist` is rebuilt from source before every publish.
 
 ```sh
 bun run prepack
@@ -720,7 +750,7 @@ npm pack --dry-run
 npm publish --access public
 ```
 
-`publishConfig.access` is already `public`. The published files include `dist`, `agent-kit`, and `bin`. The package exposes the root entry plus the `audio`, `types`, and `package.json` subpaths, and the `svelte-elevenlabs` bin entry provides the agent kit command.
+`publishConfig.access` is already `public`. The published files include `dist`, `agent-kit`, `bin`, and `docs` without `docs/media`. The package exposes the root entry plus the `audio`, `types`, and `package.json` subpaths, and the `svelte-elevenlabs` bin entry provides the agent kit command.
 
 When you push a version bump to `main`, the release workflow creates the `v<version>` tag, publishes the GitHub release, and attaches the same tarball that `bun pm pack` produces. You can still publish to npm manually from that tarball.
 

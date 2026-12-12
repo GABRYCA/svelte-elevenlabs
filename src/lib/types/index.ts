@@ -797,7 +797,7 @@ export interface DisconnectDetails {
 	code: number;
 	/** Close reason supplied by the server, if any. */
 	reason: string;
-	/** True when the client initiated the close. */
+	/** True when the client initiated the close, or the socket closed cleanly with code 1000. */
 	expected: boolean;
 }
 

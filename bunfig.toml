@@ -1,0 +1,5 @@
+# Bun 1.4.4 reads duration units here. Keep a short cooling period before a
+# newly published version can enter the dependency graph. Versions already
+# pinned in bun.lock are unchanged, so frozen installs stay reproducible.
+[install]
+minimumReleaseAge = "3d"

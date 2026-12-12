@@ -29,7 +29,12 @@
 					><td><code>node</code></td><td>22.17 or newer for the server build and package tooling</td
 					></tr
 				>
-				<tr><td><code>bun</code></td><td>1.4 or newer for the included scripts</td></tr>
+				<tr
+					><td><code>bun</code></td><td
+						>1.4 or newer for the package. Repository checks use 1.4.4 features with a Prettier
+						fallback.</td
+					></tr
+				>
 				<tr><td><code>svelte</code></td><td>5.x peer dependency</td></tr>
 				<tr
 					><td><code>sveltekit</code></td><td
@@ -139,8 +144,14 @@ PUBLIC_ELEVENLABS_AGENT_ID=agent_examplePublicId`}
 	<ol class="docs-steps">
 		<li>
 			<p>
-				Import the controller in a component and run your type check. For this repository, that is
-				<code>bun run check</code>.
+				Import the controller in a component and run your type check. In this repository,
+				<code>bun run check:types</code> is the fast Bun 1.4.4 TypeScript pass, and
+				<code>bun run check</code> adds the full Svelte diagnostics.
+			</p>
+			<p>
+				Formatting uses <code>bun run format</code> through <code>bun fmt</code>.
+				<code>bun run format:prettier</code> and <code>bun run lint:prettier</code> remain available for
+				older Bun 1.4 releases.
 			</p>
 		</li>
 		<li>

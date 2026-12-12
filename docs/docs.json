@@ -1,0 +1,67 @@
+{
+	"$schema": "https://context7.com/schema/docs7.json",
+	"theme": "mint",
+	"name": "svelte-elevenlabs",
+	"description": "Svelte 5 library for ElevenLabs Conversational AI. One reactive controller opens a voice or text session over WebSocket, captures microphone audio with AudioWorklet, plays streamed PCM and micro-law audio, and handles transcripts, client tools, and signed URLs.",
+	"colors": {
+		"primary": "#ff5d2b"
+	},
+	"favicon": "favicon.svg",
+	"filterSidebar": true,
+	"metadata": {
+		"timestamp": true
+	},
+	"markdown": {
+		"instructions": [
+			"Canonical usage: call useConversation during component initialisation in Svelte 5, or createConversation in stores and tests and call destroy yourself. Start sessions from a browser user gesture, never during SSR or module evaluation.",
+			"Keep ELEVENLABS_API_KEY on the server behind a signed URL route. The browser receives only a short-lived signed URL, and signed mode is requested per start call with signed true.",
+			"Read inputAudioFormat and outputAudioFormat after connecting. The server negotiates the formats, so never assume 16 kHz PCM. Branch on errorCode and show error, and treat controller fields as read-only state.",
+			"State in this folder is the Markdown source for Docs7 and Context7. The rendered site and llms-full.txt carry the same topics, and src/lib is the source of truth when they disagree."
+		]
+	},
+	"agentSetup": [
+		{
+			"title": "Copy Context7 prompt",
+			"description": "Paste into a coding tool to load this library from Context7.",
+			"copy": "Use library /gabryca/svelte-elevenlabs on Context7 for svelte-elevenlabs documentation. Prefer useConversation inside components and createConversation where the code owns the lifecycle."
+		},
+		{
+			"title": "Copy llms-full.txt link",
+			"copy": "https://gabryca.github.io/svelte-elevenlabs/llms-full.txt"
+		}
+	],
+	"seo": {
+		"organization": {
+			"name": "svelte-elevenlabs",
+			"url": "https://gabryca.github.io/svelte-elevenlabs/",
+			"sameAs": [
+				"https://github.com/GABRYCA/svelte-elevenlabs",
+				"https://www.npmjs.com/package/svelte-elevenlabs"
+			]
+		}
+	},
+	"navigation": {
+		"groups": [
+			{
+				"group": "Getting started",
+				"pages": ["index", "install", "quickstart", "faq"]
+			},
+			{
+				"group": "Guides",
+				"pages": ["sessions", "audio", "client-tools", "components", "signed-urls"]
+			},
+			{
+				"group": "Tooling",
+				"pages": ["agents"]
+			},
+			{
+				"group": "Reference",
+				"pages": ["api-reference", "troubleshooting"]
+			},
+			{
+				"group": "Contributors",
+				"pages": ["development"]
+			}
+		]
+	}
+}

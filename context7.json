@@ -1,0 +1,14 @@
+{
+	"$schema": "https://context7.com/schema/context7.json",
+	"projectTitle": "svelte-elevenlabs",
+	"description": "svelte-elevenlabs is a Svelte 5 library for ElevenLabs Conversational AI. One reactive controller opens a voice or text session over WebSocket, captures microphone audio with AudioWorklet, plays streamed PCM or u-law audio, and handles transcripts, client tools, and signed URLs. MIT licensed, peer dependency svelte ^5.0.0.",
+	"folders": ["docs"],
+	"excludeFolders": ["docs/media"],
+	"rules": [
+		"Call useConversation only during component initialisation in Svelte 5. Use createConversation in stores and tests, and call destroy yourself.",
+		"Start sessions from a user gesture in the browser. Never start during SSR or module evaluation, and keep ELEVENLABS_API_KEY on the server behind a signed URL route.",
+		"Read inputAudioFormat and outputAudioFormat after connecting. Do not assume 16 kHz PCM, because the server negotiates both directions.",
+		"Branch on errorCode and show error. Treat controller fields as read-only state and change them through methods.",
+		"For Node scripts and tests, import audio helpers from svelte-elevenlabs/audio and types from svelte-elevenlabs/types instead of the root entry."
+	]
+}

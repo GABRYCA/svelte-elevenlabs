@@ -85,6 +85,8 @@ Install the guide in a project with \`bunx svelte-elevenlabs agents install\` or
 - [API reference](${siteUrl}/docs/reference): options, reactive controller fields, methods, and public types.
 - [Troubleshooting](${siteUrl}/docs/troubleshooting): error codes, browser limits, and common fixes.
 - [Full reference](${siteUrl}/llms-full.txt): the complete source text in one Markdown file.
+- [Markdown docs folder](https://github.com/GABRYCA/svelte-elevenlabs/tree/main/docs): one Markdown page per topic, configured for Docs7 through docs/docs.json.
+- [Context7 library](https://context7.com/gabryca/svelte-elevenlabs): the same folder parsed by Context7, with usage rules in context7.json at the repository root.
 
 ## Project
 

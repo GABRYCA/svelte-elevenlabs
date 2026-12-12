@@ -135,6 +135,14 @@
 		agents, the <a href={resolve('/docs/agents')}>agent kit</a> installs one reviewed guide into the
 		file each tool already reads. Run <code>bunx svelte-elevenlabs agents install</code> in your project.
 	</p>
+	<p>
+		The same topics also live as Markdown in the <code>docs</code> folder of the
+		<a href="https://github.com/GABRYCA/svelte-elevenlabs/tree/main/docs" rel="noreferrer"
+			>repository</a
+		>, configured for Docs7 and parsed as the Context7 library
+		<code>/gabryca/svelte-elevenlabs</code> through <code>context7.json</code>. Pushes that change
+		the folder refresh the Context7 library when the repository secret is set.
+	</p>
 
 	<h2 id="start-here">Start here</h2>
 	<div class="docs-index">

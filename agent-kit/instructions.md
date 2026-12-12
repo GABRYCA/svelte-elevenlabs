@@ -63,12 +63,16 @@ codes.
 | Svelte      | 5.x peer dependency                                                         |
 | SvelteKit   | Optional, needed for the signed URL route and server rendering              |
 | Node        | 22.17 or newer for a server build and package tooling                       |
-| Bun         | 1.4 or newer for the included scripts                                       |
+| Bun         | 1.4 or newer for the included repository scripts                            |
 | Browser     | WebSocket. Voice also needs Web Audio, `getUserMedia`, and a secure context |
 | ElevenLabs  | An agent id. Signed mode also needs a workspace API key                     |
 
 The microphone requires HTTPS or localhost. The controller reports an
 `insecure-context` error when the page is not in a secure context.
+
+The library has no Bun only runtime dependency. The repository checks use Bun
+1.4.4 for `bun fmt` and `bun check`, but an app can use the package from Bun 1.4
+or from Node 22.17 without those commands.
 
 ## Install
 

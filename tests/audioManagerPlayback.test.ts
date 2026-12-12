@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('esm-env', () => ({ BROWSER: true }));
 
 import { AudioManager, encodePcm16Base64 } from '../src/lib/audio/audioManager.js';
+import type { AudioFormatId } from '../src/lib/types/index.js';
 
 class FakeParam {
 	value = 0;
@@ -295,6 +296,41 @@ describe('AudioManager playback barge-in', () => {
 		expect(manager.playAudioChunk(chunk, 'pcm_16000')).toBe(true);
 		expect(FakeAudioContext.sources).toHaveLength(2);
 		expect(FakeAudioContext.sources[1].startAt).toBeCloseTo(2.03);
+
+		await manager.close();
+	});
+
+	it('reports an insecure context before the unsupported check', async () => {
+		vi.stubGlobal('window', { isSecureContext: false });
+		const manager = new AudioManager();
+
+		await expect(manager.prepare()).rejects.toMatchObject({ code: 'insecure-context' });
+	});
+
+	it('returns false instead of throwing for an invalid chunk format', async () => {
+		const onError = vi.fn();
+		const manager = await prepareManager({ onError });
+		const chunk = encodePcm16Base64(new Float32Array([0.1]));
+
+		expect(manager.playAudioChunk(chunk, 'pcm_12345' as AudioFormatId)).toBe(false);
+		expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'unsupported-format' }));
+
+		await manager.close();
+	});
+
+	it('restores the previous microphone after a failed input switch', async () => {
+		const manager = await prepareManager();
+		expect(manager.getInputAnalyser()).not.toBeNull();
+
+		vi.spyOn(FakeAudioContext.prototype, 'createMediaStreamSource').mockImplementationOnce(() => {
+			throw new Error('Graph build failed.');
+		});
+
+		await expect(manager.changeInputDevice('microphone-2')).rejects.toMatchObject({
+			code: 'worklet-failed'
+		});
+		expect(manager.inputDeviceId).toBeNull();
+		expect(manager.getInputAnalyser()).not.toBeNull();
 
 		await manager.close();
 	});

@@ -5,6 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.6.2] - 2026-12-12
+
+### Added
+
+- `bun run check:types`, a fast TypeScript-only check through `bun check --no-script` in the Bun 1.4.4 toolchain.
+- Prettier fallback commands (`format:prettier`, `lint:prettier`, and `format:check:prettier`) for contributors on Bun 1.4.0 to 1.4.3 and for the CI compatibility check.
+- `scripts/smoke-server.mjs`, which starts a built server with the current runtime and probes `/`, `/llms.txt`, and the signed URL error path.
+- `bun run test:server:node` and `bun run test:server:bun` for production route smoke tests with Node and the Bun adapter.
+- `bunfig.toml` with a three day minimum release age for newly resolved dependencies.
+- Markdown documentation in the top-level `docs` folder: introduction, install, quickstart, sessions, audio, client tools, components, signed URLs, agent kit and Context7, API reference, troubleshooting, FAQ, and development pages, each with frontmatter and internal links in `.md` form.
+- Docs7 readiness through `docs/docs.json` (site name, navigation, favicon, setup prompts, and Markdown instructions), a root `context7.json` that parses the `docs` folder for the Context7 library `/gabryca/svelte-elevenlabs`, and a GitHub Actions workflow (`.github/workflows/context7-refresh.yml`) that refreshes that library when documentation changes on `main`, provided the `CONTEXT7_API_KEY` repository secret is set.
+- `tests/docs7.test.ts`, which keeps the Docs7 navigation, frontmatter, internal links, Context7 config, refresh workflow, and the version stated in `docs/index.md` aligned with `package.json`.
+
+### Changed
+
+- Pinned the repository toolchain to Bun 1.4.4 in `packageManager` and both GitHub Actions workflows.
+- `bun run format` and the formatting step in `bun run lint` now use the Bun 1.4.4 built-in formatter. Prettier remains the compatibility fallback and is still checked in CI.
+- CI now runs the fast TypeScript check, the Prettier fallback check, and separate Node and Bun server smoke tests.
+- README, AGENTS.md, the install guide, the machine readable reference, and the agent kit describe the new commands and the Node compatibility guarantee.
+- `engines.bun` stays at `>=1.4.0` and `engines.node` stays at `>=22.17.0`, so published package consumers are not forced to upgrade.
+- Updated dev dependencies within their ranges (`@sveltejs/kit` 3.5.2, `@sveltejs/adapter-node` 6.0.7, `@sveltejs/adapter-bun` 1.0.3, `@sveltejs/adapter-static` 4.0.1, `@sveltejs/package` 3.0.3, `@sveltejs/vite-plugin-svelte` 7.3.3, `svelte` 5.60.2, `svelte-check` 4.7.9, `vite` 8.4.2, `vitest` 5.1.2, Tailwind 4.3.5, ESLint 10.16.0, and Prettier 3.10.2). TypeScript stays on `^6.0.3` because `svelte-check` 4.7.9 and `@sveltejs/package` 3.0.3 declare TypeScript 6 peer ranges, and `@types/node` moved from an exact 24.1.0 pin to `^24.19.4` on the 24 line, since the minimum supported runtime stays Node 22.17. `prettier-plugin-svelte` stays pinned at 4.1.1 because 4.2.0 wraps table markup differently from the Prettier embedded in Bun 1.4.4, which broke the dual-formatter check.
+- The `llms.txt` index, the full reference endpoint list, and the rendered docs overview now link the Markdown `docs` folder and the Context7 library.
+- The published package now includes the Markdown `docs` pages and config through the `files` field, excluding `docs/media`.
+- Bumped the package version from `0.6.1` to `0.6.2`.
+
+### Fixed
+
+- Normalized the fontsource CSS imports and marked one deeply nested Svelte template block as formatter-stable, so `bun fmt` and Prettier produce the same output.
+- A failed input device switch now reopens the previous microphone. Previously a graph build failure after teardown left a started session with no capture graph, despite the documented restore behavior.
+- `clearTranscripts()` now also clears the latest `message`, corrections to older entries no longer rewind `message` away from the newest entry, and stream ids are evicted together with capped transcripts instead of growing for the whole session.
+- Fixed the handshake timer sharing across sessions: a stale socket close could clear the new session timeout, and the 15 second timer stopped at metadata arrival instead of covering microphone startup. Sockets that die before opening with the `convai` subprotocol now retry once without it, and stale socket events are ignored by identity and token.
+- Insecure origins now report `insecure-context` instead of `not-supported`, audio graph creation failures map to `audio-failed` instead of the connection fallback, and a blocked AudioWorklet that falls back to the ScriptProcessor no longer raises a persistent error banner. A preferred output device no longer fails the whole start on browsers without output routing.
+- MCP approval requests that arrive while the session is still connecting are answered instead of dropped, and `canSendFeedback` stays false until the first agent response provides an event id.
+- An explicit `setMuted` call before starting a session is now honored instead of being overwritten by the `micMuted` option, and streaming parts without a `response_id` merge into one transcript entry instead of one entry per part.
+- `parseAudioFormat` accepts only the documented PCM rates, `resampleLinear` validates its rates before the equal-rate shortcut, and `playAudioChunk` returns `false` for an invalid format instead of throwing. Throwing `onError` and `onDebug` listeners can no longer reject `startConversation`. `DisconnectDetails.expected` documentation now matches the implementation (client initiated, or a clean 1000 close).
+
 ## [0.6.1] - 2026-10-24
 
 ### Changed

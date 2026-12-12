@@ -22,10 +22,13 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.3
+          bun-version: 1.4.4
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      - name: Fast TypeScript check
+        run: bun run check:types
 
       - name: Type-check Svelte and TypeScript
         run: bun run check
@@ -35,6 +38,9 @@ jobs:
 
       - name: Check formatting and lint
         run: bun run lint
+
+      - name: Check the Prettier fallback
+        run: bun run format:check:prettier
 
       - name: Build the Node app and package
         run: bun run build
@@ -55,7 +61,7 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.3
+          bun-version: 1.4.4
 
       - name: Setup the minimum supported Node version
         uses: actions/setup-node@v7
@@ -67,3 +73,30 @@ jobs:
 
       - name: Run the offline test suite with Node
         run: node node_modules/vitest/vitest.mjs run
+
+      - name: Build the Node app
+        run: bun run build:app
+
+      - name: Smoke test the Node server
+        run: node scripts/smoke-server.mjs build/index.js
+
+  bun:
+    name: Bun server smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build the Bun server
+        run: bun run build:bun
+
+      - name: Smoke test the Bun server
+        run: bun scripts/smoke-server.mjs build/index.js

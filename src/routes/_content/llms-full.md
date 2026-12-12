@@ -25,15 +25,15 @@ The root entry contains Svelte components, so use it with a Svelte-aware bundler
 
 ## Requirements
 
-| Requirement | Version or note                                                                      |
-| ----------- | ------------------------------------------------------------------------------------ |
-| Node        | 22.17 or newer for the server build and package tooling                              |
-| Bun         | 1.4 or newer for the included scripts                                                |
-| Svelte      | 5.x peer dependency                                                                  |
-| SvelteKit   | Optional. Needed only for the signed URL server route and the showcase.              |
-| TypeScript  | Strict mode recommended. The package ships declarations.                             |
-| Browser     | WebSocket. Voice sessions also need Web Audio, `getUserMedia`, and a secure context. |
-| ElevenLabs  | An agent id. Signed mode also needs a workspace API key.                             |
+| Requirement | Version or note                                                                              |
+| ----------- | -------------------------------------------------------------------------------------------- |
+| Node        | 22.17 or newer for the server build and package tooling                                      |
+| Bun         | 1.4 or newer for the package. Repository checks use 1.4.4 features with a Prettier fallback. |
+| Svelte      | 5.x peer dependency                                                                          |
+| SvelteKit   | Optional. Needed only for the signed URL server route and the showcase.                      |
+| TypeScript  | Strict mode recommended. The package ships declarations.                                     |
+| Browser     | WebSocket. Voice sessions also need Web Audio, `getUserMedia`, and a secure context.         |
+| ElevenLabs  | An agent id. Signed mode also needs a workspace API key.                                     |
 
 Microphone access requires HTTPS or localhost. A browser blocks `getUserMedia` on an insecure origin, and the controller reports an `insecure-context` error.
 
@@ -1031,5 +1031,7 @@ The kit is documented at {{SITE}}/docs/agents. It complements this reference: th
 - `{{SITE}}/docs/reference`: the human API reference.
 - `{{SITE}}/docs/agents`: the human agent kit guide.
 - `{{SITE}}/docs/troubleshooting`: the human troubleshooting guide.
+- `https://github.com/GABRYCA/svelte-elevenlabs/tree/main/docs`: the Markdown source folder, one page per topic.
+- `https://context7.com/gabryca/svelte-elevenlabs`: the Context7 library parsed from that folder, configured by `context7.json` and `docs/docs.json` in the repository root and docs folder.
 
 The package version in this document is {{VERSION}}. The source of truth for public behavior is the exported TypeScript surface and the pages listed above.

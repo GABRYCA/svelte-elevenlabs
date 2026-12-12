@@ -126,6 +126,7 @@ describe('extended audio format parsing', () => {
 			'PCM_16000',
 			'pcm_16000_extra',
 			'pcm_7999',
+			'pcm_12345',
 			'pcm_48001',
 			'mp3_44100',
 			'opus_48000',
@@ -149,6 +150,15 @@ describe('extended resampling', () => {
 
 	it('rejects a negative target rate', () => {
 		expect(() => resampleLinear(new Float32Array([0]), 16_000, -8_000)).toThrow(
+			/Sample rates must be positive/
+		);
+	});
+
+	it('validates rates before the equal-rate copy shortcut', () => {
+		expect(() => resampleLinear(new Float32Array([0]), 0, 0)).toThrow(
+			/Sample rates must be positive/
+		);
+		expect(() => resampleLinear(new Float32Array([0]), Number.NaN, 16_000)).toThrow(
 			/Sample rates must be positive/
 		);
 	});

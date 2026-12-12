@@ -198,10 +198,11 @@ export function parseAudioFormat(format: AudioFormatId | string): AudioFormat {
 	}
 
 	const sampleRate = Number.parseInt(match[2], 10);
-	if (!Number.isFinite(sampleRate) || sampleRate < 8_000 || sampleRate > 48_000) {
+	const supportedRates = [8_000, 16_000, 22_050, 24_000, 44_100, 48_000];
+	if (!supportedRates.includes(sampleRate)) {
 		throw new AudioManagerError(
 			'unsupported-format',
-			`Unsupported sample rate in "${format}". Supported rates are 8000 to 48000 Hz.`
+			`Unsupported sample rate in "${format}". Supported rates are 8000, 16000, 22050, 24000, 44100, and 48000 Hz.`
 		);
 	}
 	if (match[1] === 'ulaw' && sampleRate !== 8_000) {
@@ -267,11 +268,16 @@ export function resampleLinear(
 	sourceRate: number,
 	targetRate: number
 ): Float32Array<ArrayBuffer> {
+	if (
+		!Number.isFinite(sourceRate) ||
+		!Number.isFinite(targetRate) ||
+		sourceRate <= 0 ||
+		targetRate <= 0
+	) {
+		throw new AudioManagerError('unsupported-format', 'Sample rates must be positive numbers.');
+	}
 	if (samples.length === 0 || sourceRate === targetRate) {
 		return new Float32Array(samples);
-	}
-	if (sourceRate <= 0 || targetRate <= 0) {
-		throw new AudioManagerError('unsupported-format', 'Sample rates must be positive numbers.');
 	}
 
 	const ratio = sourceRate / targetRate;
@@ -450,6 +456,8 @@ export class AudioManager {
 	#inputActualRate = DEFAULT_SAMPLE_RATE;
 	#muted = false;
 	#prepared = false;
+	#preparePromise: Promise<void> | null = null;
+	#inputBuildPromise: Promise<void> | null = null;
 	#closed = false;
 	#inputStarted = false;
 	#raf = 0;
@@ -537,16 +545,28 @@ export class AudioManager {
 			await this.#resumeContexts();
 			return;
 		}
-		if (!AudioManager.isSupported()) {
-			throw new AudioManagerError(
-				'unsupported',
-				'This browser does not support the Web Audio and microphone APIs required for voice conversations.'
-			);
+		if (this.#preparePromise) return this.#preparePromise;
+		const promise = this.#prepareOnce();
+		this.#preparePromise = promise;
+		try {
+			await promise;
+		} finally {
+			if (this.#preparePromise === promise) this.#preparePromise = null;
 		}
+	}
+
+	/** Single-flight preparation behind {@link prepare}. */
+	async #prepareOnce(): Promise<void> {
 		if (typeof window !== 'undefined' && !window.isSecureContext) {
 			throw new AudioManagerError(
 				'insecure-context',
 				'Microphone access requires HTTPS or localhost. Open this page over a secure context and try again.'
+			);
+		}
+		if (!AudioManager.isSupported()) {
+			throw new AudioManagerError(
+				'unsupported',
+				'This browser does not support the Web Audio and microphone APIs required for voice conversations.'
 			);
 		}
 
@@ -588,7 +608,15 @@ export class AudioManager {
 			this.#inputActualRate = inputContext.sampleRate;
 			this.#outputContext = outputContext;
 			this.#createOutputGraph();
-			await this.#applyOutputDevice();
+			try {
+				await this.#applyOutputDevice();
+			} catch (cause) {
+				// A preferred output is a preference. On a browser with no
+				// output routing at all, keep the session on the default
+				// device instead of failing the whole start.
+				if (!(cause instanceof AudioManagerError) || cause.code !== 'unsupported') throw cause;
+				this.#outputDeviceId = null;
+			}
 			this.#prepared = true;
 
 			await this.#resumeContexts();
@@ -631,9 +659,22 @@ export class AudioManager {
 			this.#inputFormat = parsedFormat;
 			return;
 		}
+		if (this.#inputBuildPromise) {
+			await this.#inputBuildPromise;
+			if (this.#inputStarted) {
+				this.#inputFormat = parsedFormat;
+				return;
+			}
+		}
 
 		this.#inputFormat = parsedFormat;
-		await this.#buildInputGraph(parsedFormat);
+		const build = this.#buildInputGraph(parsedFormat);
+		this.#inputBuildPromise = build;
+		try {
+			await build;
+		} finally {
+			if (this.#inputBuildPromise === build) this.#inputBuildPromise = null;
+		}
 	}
 
 	/** Build the capture graph for the current input stream and format. */
@@ -781,6 +822,22 @@ export class AudioManager {
 			);
 		}
 
+		if (this.#inputBuildPromise) {
+			try {
+				await this.#inputBuildPromise;
+			} catch {
+				// The switch rebuilds the graph below, or reports its own failure.
+			}
+		}
+		if (this.#closed) {
+			this.#inputDeviceId = previous;
+			stopStream(stream);
+			throw new AudioManagerError(
+				'closed',
+				'The conversation ended while the input device was changing.'
+			);
+		}
+
 		const wasStarted = this.#inputStarted;
 		const format = this.#inputFormat;
 		this.#teardownInputGraph();
@@ -788,8 +845,11 @@ export class AudioManager {
 		this.#inputActualRate = this.#inputContext.sampleRate;
 
 		if (wasStarted && format) {
+			let build: Promise<void> | null = null;
 			try {
-				await this.#buildInputGraph(format);
+				build = this.#buildInputGraph(format);
+				this.#inputBuildPromise = build;
+				await build;
 			} catch (cause) {
 				this.#inputDeviceId = previous;
 				stopStream(stream);
@@ -802,8 +862,25 @@ export class AudioManager {
 								'Could not switch the microphone. Select another input device and try again.',
 								cause
 							);
+				// Reopen the previous microphone so a failed switch does not
+				// leave a started session with no capture graph.
+				if (!this.#closed) {
+					try {
+						const restored = await this.#openInputStream();
+						if (this.#closed) {
+							stopStream(restored);
+						} else {
+							this.#inputStream = restored;
+							await this.#buildInputGraph(format);
+						}
+					} catch {
+						this.#inputStream = null;
+					}
+				}
 				this.#report(error);
 				throw error;
+			} finally {
+				if (build && this.#inputBuildPromise === build) this.#inputBuildPromise = null;
 			}
 		}
 	}
@@ -876,8 +953,6 @@ export class AudioManager {
 		const master = this.#outputGain;
 		if (!ctx || !master) return false;
 
-		const parsed = typeof format === 'string' ? parseAudioFormat(format) : format;
-
 		// Drop late chunks while the user is barging in, and for a short
 		// grace period after the interruption. Checking only the timestamp
 		// let agent audio resume after 300 ms even while the user was still
@@ -890,6 +965,7 @@ export class AudioManager {
 		}
 
 		try {
+			const parsed = typeof format === 'string' ? parseAudioFormat(format) : format;
 			const samples = decodeAudioChunk(base64, parsed);
 			if (samples.length === 0) return false;
 

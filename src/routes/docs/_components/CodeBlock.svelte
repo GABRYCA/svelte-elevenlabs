@@ -55,6 +55,7 @@
 			{state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : 'Copy'}
 		</button>
 	</div>
+	<!-- prettier-ignore -->
 	<pre><code
 			>{#each lines as line, index (index)}<span class="docs-code__line"
 					>{#each line as token, tokenIndex (tokenIndex)}<span class={`tok-${token.kind}`}
