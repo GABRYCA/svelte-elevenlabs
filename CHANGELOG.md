@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-16
+
+### Changed
+
+- Updated dev dependencies within their ranges (`@sveltejs/kit` 3.5.3, `svelte` 5.61.1, `svelte-check` 4.8.1, `vite` 8.4.4, `eslint` 10.17.0, `typescript-eslint` 8.76.0, `prettier` 3.10.3, `@fontsource-variable/bricolage-grotesque` 5.3.2, and `@types/node` `^24.19.5` on the 24 line). The `@types/node` major beyond the 24 line stays unadopted because the minimum supported runtime stays Node 22.17.
+- SvelteKit 3.5.3 carries the 3.5.0 TypeScript 7.1 and `tsrs` support for generating route types and validating `tsconfig.json`, and `svelte-check` 4.8.1 accepts the same range. This repo stays on the stable TypeScript `^6.0.3` line and does not adopt an experimental TypeScript 7.1 release candidate, a `tsrs` alias, or a `--tsgo` check mode: stable 7.1 is not released yet, stable 7.0.2 is below the SvelteKit 7.1 floor, `@sveltejs/package` 3.0.3 declares a TypeScript `^6.0.0` peer for publishing type generation, and `typescript-eslint` 8.76.0 declares a `>=4.8.4 <6.1.0` peer.
+- Pinned the repository toolchain to Bun 1.4.5 in `packageManager` and both GitHub Actions workflows. `engines.bun` stays at `>=1.4.0` and `engines.node` stays at `>=22.17.0`, so published package consumers are not forced to upgrade.
+- Updated `prettier-plugin-svelte` from 4.1.1 to 4.2.0 and rewrapped the affected Svelte files. The formatter embedded in Bun 1.4.5 now agrees with plugin 4.2.0 output, so `bun fmt` and the Prettier fallback both pass; the fallback now covers Bun 1.4.0 to 1.4.4.
+- Bumped the package version from `0.6.2` to `0.6.3`.
+
 ## [0.6.2] - 2026-12-12
 
 ### Added

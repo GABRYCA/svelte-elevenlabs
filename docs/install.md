@@ -12,7 +12,7 @@ Add the package, declare the server key where the server can read it, and import
 | Svelte      | `^5.0.0` peer dependency                                                                                           |
 | Browser     | WebSocket for every session. Voice also needs Web Audio, `getUserMedia`, and a secure context (HTTPS or localhost) |
 | Node        | 22.17 or newer for the included server build and package tooling                                                   |
-| Bun         | 1.4 or newer. Repository checks in this repo use Bun 1.4.4 features, with a Prettier fallback for 1.4.0 to 1.4.3   |
+| Bun         | 1.4 or newer. Repository checks in this repo use Bun 1.4.5 features, with a Prettier fallback for 1.4.0 to 1.4.4   |
 | SvelteKit   | 3.x only for the included showcase and signed URL route. The controller itself needs Svelte alone                  |
 | ElevenLabs  | An agent id. Signed mode also needs a workspace API key on the server                                              |
 

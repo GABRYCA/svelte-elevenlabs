@@ -149,9 +149,9 @@
 		<ol class="docs-toc__list">
 			{#each toc as item (item.id)}
 				<li>
-					<a href={`#${item.id}`} aria-current={activeId === item.id ? 'location' : undefined}
-						>{item.label}</a
-					>
+					<a href={`#${item.id}`} aria-current={activeId === item.id ? 'location' : undefined}>
+						{item.label}
+					</a>
 				</li>
 			{/each}
 		</ol>

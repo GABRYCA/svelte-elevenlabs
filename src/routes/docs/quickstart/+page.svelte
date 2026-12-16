@@ -72,60 +72,61 @@
 				<tr><th scope="col">Value</th><th scope="col">Type</th><th scope="col">Meaning</th></tr>
 			</thead>
 			<tbody>
-				<tr
-					><td><code>status</code></td><td><code>disconnected | connecting | connected</code></td
-					><td>Connection lifecycle.</td></tr
-				>
-				<tr
-					><td><code>isSpeaking</code></td><td><code>boolean</code></td><td
-						>Agent audio is scheduled or playing.</td
-					></tr
-				>
-				<tr
-					><td><code>isListening</code></td><td><code>boolean</code></td><td
-						>Microphone is live and the agent can hear it.</td
-					></tr
-				>
-				<tr
-					><td><code>isUserSpeaking</code></td><td><code>boolean</code></td><td
-						>Local voice activity detection hears the user.</td
-					></tr
-				>
-				<tr
-					><td><code>isMuted</code></td><td><code>boolean</code></td><td
-						>Outgoing microphone audio is stopped.</td
-					></tr
-				>
-				<tr
-					><td><code>volume</code></td><td><code>number</code></td><td
-						>Loudest normalized level from 0 to 1.</td
-					></tr
-				>
-				<tr
-					><td><code>transcripts</code></td><td><code>TranscriptMessage[]</code></td><td
-						>Stable entries, including partial agent text.</td
-					></tr
-				>
-				<tr
-					><td><code>error</code></td><td><code>string | null</code></td><td
-						>Human-readable message that is safe to render.</td
-					></tr
-				>
-				<tr
-					><td><code>errorCode</code></td><td><code>ConversationErrorCode | null</code></td><td
-						>Stable category for branching in your UI.</td
-					></tr
-				>
-				<tr
-					><td><code>latency</code></td><td><code>number | null</code></td><td
-						>Latest time to first agent audio, in milliseconds.</td
-					></tr
-				>
-				<tr
-					><td><code>queueStatus</code></td><td
-						><code>waiting | admitted | timed_out | null</code></td
-					><td>Concurrency queue state when the agent is at capacity.</td></tr
-				>
+				<tr>
+					<td><code>status</code></td><td>
+						<code>disconnected | connecting | connected</code>
+					</td><td>Connection lifecycle.</td>
+				</tr>
+				<tr>
+					<td><code>isSpeaking</code></td><td><code>boolean</code></td><td>
+						Agent audio is scheduled or playing.
+					</td>
+				</tr>
+				<tr>
+					<td><code>isListening</code></td><td><code>boolean</code></td><td>
+						Microphone is live and the agent can hear it.
+					</td>
+				</tr>
+				<tr>
+					<td><code>isUserSpeaking</code></td><td><code>boolean</code></td><td>
+						Local voice activity detection hears the user.
+					</td>
+				</tr>
+				<tr>
+					<td><code>isMuted</code></td><td><code>boolean</code></td><td>
+						Outgoing microphone audio is stopped.
+					</td>
+				</tr>
+				<tr>
+					<td><code>volume</code></td><td><code>number</code></td><td>
+						Loudest normalized level from 0 to 1.
+					</td>
+				</tr>
+				<tr>
+					<td><code>transcripts</code></td><td><code>TranscriptMessage[]</code></td><td>
+						Stable entries, including partial agent text.
+					</td>
+				</tr>
+				<tr>
+					<td><code>error</code></td><td><code>string | null</code></td><td>
+						Human-readable message that is safe to render.
+					</td>
+				</tr>
+				<tr>
+					<td><code>errorCode</code></td><td><code>ConversationErrorCode | null</code></td><td>
+						Stable category for branching in your UI.
+					</td>
+				</tr>
+				<tr>
+					<td><code>latency</code></td><td><code>number | null</code></td><td>
+						Latest time to first agent audio, in milliseconds.
+					</td>
+				</tr>
+				<tr>
+					<td><code>queueStatus</code></td><td>
+						<code>waiting | admitted | timed_out | null</code>
+					</td><td>Concurrency queue state when the agent is at capacity.</td>
+				</tr>
 			</tbody>
 		</table>
 	</div>

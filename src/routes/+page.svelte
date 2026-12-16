@@ -832,9 +832,9 @@
 
 				<div class="console__footer">
 					<span>{textMode ? 'WebSocket / text channel' : 'Web Audio / AudioWorklet'}</span>
-					<span class="console__footer-signal" data-on={connected}
-						>{textMode ? 'TYPED / STREAM' : 'PCM16 / STREAM'}</span
-					>
+					<span class="console__footer-signal" data-on={connected}>
+						{textMode ? 'TYPED / STREAM' : 'PCM16 / STREAM'}
+					</span>
 					<span class="console__footer-spacer"></span>
 					<span>SEL-01</span>
 					<span class="console__footer-dim">No browser key</span>
@@ -861,9 +861,9 @@
 								<h3>Prepare inside the gesture</h3>
 								<p>
 									Microphone permission and both AudioContexts start in the click handler, avoiding
-									autoplay gates. Then the URL is resolved and the socket opens with the <code
-										>convai</code
-									> subprotocol.
+									autoplay gates. Then the URL is resolved and the socket opens with the <code>
+										convai
+									</code> subprotocol.
 								</p>
 							</div>
 						</li>
@@ -873,9 +873,9 @@
 								<h3>Stream up</h3>
 								<p>
 									A worklet captures ~100 ms chunks. They are low-pass filtered, resampled to the
-									negotiated rate, encoded as PCM16 little-endian base64, and sent as <code
-										>user_audio_chunk</code
-									>.
+									negotiated rate, encoded as PCM16 little-endian base64, and sent as <code>
+										user_audio_chunk
+									</code>.
 								</p>
 							</div>
 						</li>
@@ -1214,9 +1214,9 @@ bun run dev</code
 					</p>
 				</div>
 				<div class="api__component-code">
-					<code
-						>import &#123; AudioVisualizer, ConversationWidget &#125; from 'svelte-elevenlabs';</code
-					>
+					<code>
+						import &#123; AudioVisualizer, ConversationWidget &#125; from 'svelte-elevenlabs';
+					</code>
 				</div>
 			</div>
 

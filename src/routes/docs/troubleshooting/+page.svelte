@@ -28,84 +28,89 @@
 		<table class="docs-table">
 			<caption>ConversationErrorCode</caption>
 			<thead>
-				<tr
-					><th scope="col">Code</th><th scope="col">Likely cause</th><th scope="col"
-						>What to check</th
-					></tr
-				>
+				<tr>
+					<th scope="col">Code</th><th scope="col">Likely cause</th><th scope="col">
+						What to check
+					</th>
+				</tr>
 			</thead>
 			<tbody>
-				<tr
-					><td><code>not-supported</code></td><td
-						>Missing browser API, text only misuse, or a destroyed controller.</td
-					><td
-						>Check <code>AudioManager.isSupported()</code> and whether the target is a voice session.</td
-					></tr
-				>
-				<tr
-					><td><code>insecure-context</code></td><td>The page is not on HTTPS or localhost.</td><td
-						>Serve the app from a secure origin.</td
-					></tr
-				>
-				<tr
-					><td><code>permission-denied</code></td><td
-						>The user or browser blocked the microphone.</td
-					><td>Check site permissions and any iframe <code>allow</code> policy.</td></tr
-				>
-				<tr
-					><td><code>audio-failed</code></td><td>The audio graph could not be created or read.</td
-					><td>Check Web Audio support, output devices, and the console.</td></tr
-				>
-				<tr
-					><td><code>invalid-target</code></td><td
-						>The target is not an agent id or a supported conversation URL.</td
-					><td>Use an <code>agent_</code> or <code>seng_</code> id, or a full WebSocket URL.</td
-					></tr
-				>
-				<tr
-					><td><code>signed-url-failed</code></td><td
-						>The server route failed, timed out, or returned an unexpected payload.</td
-					><td>Check the route, the server key, and the network response.</td></tr
-				>
-				<tr
-					><td><code>connection-failed</code></td><td
-						>The socket could not open or the handshake failed.</td
-					><td>Check the network, agent id, signed URL, and browser console.</td></tr
-				>
-				<tr
-					><td><code>connection-timeout</code></td><td>No metadata arrived within 15 seconds.</td
-					><td>Check the agent configuration and whether the network blocks WebSocket upgrades.</td
-					></tr
-				>
-				<tr
-					><td><code>server-closed</code></td><td
-						>The server closed the socket or the wait queue expired.</td
-					><td>Read the close reason, then retry or check agent capacity.</td></tr
-				>
-				<tr
-					><td><code>protocol-error</code></td><td
-						>An event, approval result, or negotiated format did not match expectations.</td
-					><td>Enable <code>debug</code> and inspect the event type.</td></tr
-				>
-				<tr
-					><td><code>device-not-found</code></td><td>The selected device disappeared.</td><td
-						>Refresh <code>listAudioDevices()</code> and fall back to the default.</td
-					></tr
-				>
-				<tr
-					><td><code>device-busy</code></td><td>Another app holds the microphone.</td><td
-						>Close the other app or choose a different input.</td
-					></tr
-				>
-				<tr
-					><td><code>device-constraints</code></td><td
-						>The requested device cannot satisfy the audio constraints.</td
-					><td>Use the default device or relax the constraints.</td></tr
-				>
-				<tr
-					><td><code>device-switch-failed</code></td><td>A live input or output switch failed.</td
-					><td>The previous device is restored. Check whether output routing is supported.</td></tr
-				>
+				<tr>
+					<td><code>not-supported</code></td><td>
+						Missing browser API, text only misuse, or a destroyed controller.
+					</td><td>
+						Check <code>AudioManager.isSupported()</code> and whether the target is a voice session.
+					</td>
+				</tr>
+				<tr>
+					<td><code>insecure-context</code></td><td>The page is not on HTTPS or localhost.</td><td>
+						Serve the app from a secure origin.
+					</td>
+				</tr>
+				<tr>
+					<td><code>permission-denied</code></td><td>
+						The user or browser blocked the microphone.
+					</td><td>Check site permissions and any iframe <code>allow</code> policy.</td>
+				</tr>
+				<tr>
+					<td><code>audio-failed</code></td><td>
+						The audio graph could not be created or read.
+					</td><td>Check Web Audio support, output devices, and the console.</td>
+				</tr>
+				<tr>
+					<td><code>invalid-target</code></td><td>
+						The target is not an agent id or a supported conversation URL.
+					</td><td>
+						Use an <code>agent_</code> or <code>seng_</code> id, or a full WebSocket URL.
+					</td>
+				</tr>
+				<tr>
+					<td><code>signed-url-failed</code></td><td>
+						The server route failed, timed out, or returned an unexpected payload.
+					</td><td>Check the route, the server key, and the network response.</td>
+				</tr>
+				<tr>
+					<td><code>connection-failed</code></td><td>
+						The socket could not open or the handshake failed.
+					</td><td>Check the network, agent id, signed URL, and browser console.</td>
+				</tr>
+				<tr>
+					<td><code>connection-timeout</code></td><td>
+						No metadata arrived within 15 seconds.
+					</td><td>
+						Check the agent configuration and whether the network blocks WebSocket upgrades.
+					</td>
+				</tr>
+				<tr>
+					<td><code>server-closed</code></td><td>
+						The server closed the socket or the wait queue expired.
+					</td><td>Read the close reason, then retry or check agent capacity.</td>
+				</tr>
+				<tr>
+					<td><code>protocol-error</code></td><td>
+						An event, approval result, or negotiated format did not match expectations.
+					</td><td>Enable <code>debug</code> and inspect the event type.</td>
+				</tr>
+				<tr>
+					<td><code>device-not-found</code></td><td>The selected device disappeared.</td><td>
+						Refresh <code>listAudioDevices()</code> and fall back to the default.
+					</td>
+				</tr>
+				<tr>
+					<td><code>device-busy</code></td><td>Another app holds the microphone.</td><td>
+						Close the other app or choose a different input.
+					</td>
+				</tr>
+				<tr>
+					<td><code>device-constraints</code></td><td>
+						The requested device cannot satisfy the audio constraints.
+					</td><td>Use the default device or relax the constraints.</td>
+				</tr>
+				<tr>
+					<td><code>device-switch-failed</code></td><td>
+						A live input or output switch failed.
+					</td><td>The previous device is restored. Check whether output routing is supported.</td>
+				</tr>
 			</tbody>
 		</table>
 	</div>
@@ -126,9 +131,9 @@
 		</li>
 		<li>
 			<p>
-				If the page is embedded, make sure the iframe allows microphone access with the right <code
-					>allow</code
-				> attribute and a compatible Permissions Policy.
+				If the page is embedded, make sure the iframe allows microphone access with the right <code>
+					allow
+				</code> attribute and a compatible Permissions Policy.
 			</p>
 		</li>
 		<li>
@@ -184,37 +189,37 @@
 				<tr><th scope="col">Symptom</th><th scope="col">Check</th></tr>
 			</thead>
 			<tbody>
-				<tr
-					><td>No microphone input</td><td
-						>Permission, <code>isMuted</code>, the selected input device, and whether the session is
-						voice or text only.</td
-					></tr
-				>
-				<tr
-					><td>No agent sound</td><td
-						>Browser tab mute, system output, <code>outputGain</code>, the selected output device,
-						and whether playback was flushed by barge-in.</td
-					></tr
-				>
-				<tr
-					><td>Choppy playback</td><td
-						>Main-thread work, a suspended audio context, and very small <code
-							>inputChunkDurationMs</code
-						> values.</td
-					></tr
-				>
-				<tr
-					><td>Agent interrupts itself</td><td
-						>Lower <code>vadThreshold</code> sensitivity by raising the value, or set
-						<code>interruptOnUserSpeech: false</code>.</td
-					></tr
-				>
-				<tr
-					><td>No output device list</td><td
-						>Some browsers expose only the default device, or hide labels until microphone
-						permission is granted.</td
-					></tr
-				>
+				<tr>
+					<td>No microphone input</td><td>
+						Permission, <code>isMuted</code>, the selected input device, and whether the session is
+						voice or text only.
+					</td>
+				</tr>
+				<tr>
+					<td>No agent sound</td><td>
+						Browser tab mute, system output, <code>outputGain</code>, the selected output device,
+						and whether playback was flushed by barge-in.
+					</td>
+				</tr>
+				<tr>
+					<td>Choppy playback</td><td>
+						Main-thread work, a suspended audio context, and very small <code>
+							inputChunkDurationMs
+						</code> values.
+					</td>
+				</tr>
+				<tr>
+					<td>Agent interrupts itself</td><td>
+						Lower <code>vadThreshold</code> sensitivity by raising the value, or set
+						<code>interruptOnUserSpeech: false</code>.
+					</td>
+				</tr>
+				<tr>
+					<td>No output device list</td><td>
+						Some browsers expose only the default device, or hide labels until microphone permission
+						is granted.
+					</td>
+				</tr>
 			</tbody>
 		</table>
 	</div>
@@ -281,17 +286,17 @@
 
 	<h2 id="still-stuck">Still stuck</h2>
 	<p>
-		Open an issue at <a href="https://github.com/GABRYCA/svelte-elevenlabs/issues" rel="noreferrer"
-			>GitHub issues</a
-		>
+		Open an issue at <a href="https://github.com/GABRYCA/svelte-elevenlabs/issues" rel="noreferrer">
+			GitHub issues
+		</a>
 		with the package version, browser and version, the exact error code, whether the session used a public
 		id or a signed URL, and the smallest reproduction you can share. Do not include the API key or a live
 		signed URL.
 	</p>
 	<p>
 		For protocol details beyond this package, use the
-		<a href="https://elevenlabs.io/docs/conversational-ai/overview" rel="noreferrer"
-			>ElevenLabs Conversational AI documentation</a
-		>.
+		<a href="https://elevenlabs.io/docs/conversational-ai/overview" rel="noreferrer">
+			ElevenLabs Conversational AI documentation
+		</a>.
 	</p>
 </DocsPage>

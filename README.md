@@ -8,7 +8,7 @@ A live session recorded from the showcase at `/demo`. Click the preview for the 
 
 A Svelte 5 library and SvelteKit 3 showcase for ElevenLabs Conversational AI. One controller opens a low-latency voice or text session, exposes reactive call state, streams PCM audio over a WebSocket, and releases its sockets, media tracks, audio nodes, and timers on teardown.
 
-The showcase server and package tooling run on **Node 22.17 or newer** and **Bun 1.4 or newer**. Repository checks use the **Bun 1.4.4** built-in formatter and type checker, with a Prettier fallback for older Bun 1.4 releases. The published package and the app runtime keep working on Bun 1.4 and Node 22.17. The controller and components run in the browser. Built with **Svelte 5**, **SvelteKit 3**, **TypeScript**, and **TailwindCSS 4**.
+The showcase server and package tooling run on **Node 22.17 or newer** and **Bun 1.4 or newer**. Repository checks use the **Bun 1.4.5** built-in formatter and type checker, with a Prettier fallback for older Bun 1.4 releases. The published package and the app runtime keep working on Bun 1.4 and Node 22.17. The controller and components run in the browser. Built with **Svelte 5**, **SvelteKit 3**, **TypeScript**, and **TailwindCSS 4**.
 
 - **Controller-first state:** `status`, `isSpeaking`, `isListening`, `volume`, `transcripts`, and `error` update directly in your markup.
 - **Signed URLs without leaks:** the API key stays in the SvelteKit server process. The browser receives only a short-lived URL.
@@ -101,7 +101,7 @@ The showcase includes a focus view at [gabryca.github.io/svelte-elevenlabs/demo]
 | Requirement | Version or note                                                                                       |
 | ----------- | ----------------------------------------------------------------------------------------------------- |
 | Node        | **22.17 or newer** for the server build and package tooling                                           |
-| Bun         | **1.4 or newer** for the package. Repository checks use **1.4.4** features, with a Prettier fallback. |
+| Bun         | **1.4 or newer** for the package. Repository checks use **1.4.5** features, with a Prettier fallback. |
 | Svelte      | **5.x** peer dependency                                                                               |
 | SvelteKit   | **3.x** for the included showcase. The controller itself only needs Svelte.                           |
 | TypeScript  | Strict mode with no implicit `any`                                                                    |
@@ -357,7 +357,7 @@ The demo reads public values through SvelteKit 3's explicit environment contract
 
 ## GitHub automation
 
-The repository ships three workflows. The release and pull request workflows install Bun 1.4.4 and use the current major versions of the official GitHub Actions.
+The repository ships three workflows. The release and pull request workflows install Bun 1.4.5 and use the current major versions of the official GitHub Actions.
 
 ### Release and Pages
 
@@ -389,7 +389,7 @@ Do not add `ELEVENLABS_API_KEY` to repository variables, Pages secrets, or any `
 
 ### Pull request CI
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pull requests and manual dispatch. It runs the fast `bun check --no-script` TypeScript pass first, then the full Svelte and TypeScript check, the offline test suite, `bun fmt` with ESLint, the Prettier fallback check, the Node app and package build, and the static demo build. A second job runs the same offline suite under Node 22.17, the minimum supported Node version, then smoke tests the Node server. A third job builds the Bun server and smoke tests it with Bun 1.4.4. Live ElevenLabs tests are never enabled in CI.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pull requests and manual dispatch. It runs the fast `bun check --no-script` TypeScript pass first, then the full Svelte and TypeScript check, the offline test suite, `bun fmt` with ESLint, the Prettier fallback check, the Node app and package build, and the static demo build. A second job runs the same offline suite under Node 22.17, the minimum supported Node version, then smoke tests the Node server. A third job builds the Bun server and smoke tests it with Bun 1.4.5. Live ElevenLabs tests are never enabled in CI.
 
 ### Context7 refresh
 
@@ -665,7 +665,7 @@ The live suite checks agent REST access and signed URL minting. Set `ELEVENLABS_
 
 ## Development
 
-Bun 1.4.4 or newer is the supported toolchain for repository checks. The published package and the default server output still support Bun 1.4 or newer and Node 22.17 or newer. The Prettier scripts stay available for contributors on Bun 1.4.0 to 1.4.3 and as a compatibility cross-check in CI.
+Bun 1.4.5 or newer is the supported toolchain for repository checks. The published package and the default server output still support Bun 1.4 or newer and Node 22.17 or newer. The Prettier scripts stay available for contributors on Bun 1.4.0 to 1.4.4 and as a compatibility cross-check in CI.
 
 ```sh
 bun install
@@ -686,7 +686,7 @@ bun run lint:prettier    # Prettier and ESLint fallback
 bun run format:prettier  # Prettier fallback
 ```
 
-`bun fmt` and `bun check` are new in Bun 1.4.4. The formatter reads the existing `prettier.config.js`, including Svelte and Tailwind class ordering, so the Prettier fallback produces the same result. The type checker is a TypeScript-only pass. `bun run check` remains the full Svelte-aware gate. `bunfig.toml` sets a three day minimum release age for newly resolved dependencies, while versions already pinned in `bun.lock` stay unchanged.
+`bun fmt` and `bun check` were introduced in Bun 1.4.4 and the repository toolchain is pinned to Bun 1.4.5. The formatter reads the existing `prettier.config.js`, including Svelte and Tailwind class ordering, so the Prettier fallback produces the same result. SvelteKit 3.5.3 supports TypeScript 6 or TypeScript 7.1 or later, plus a compatible `tsrs`, for generating route types and validating `tsconfig.json`; this repo stays on the stable TypeScript 6 line because stable 7.1 is not released yet and the package publishing and lint tooling still peer-constrain to TypeScript 6. The type checker is a TypeScript-only pass. `bun run check` remains the full Svelte-aware gate. `bunfig.toml` sets a three day minimum release age for newly resolved dependencies, while versions already pinned in `bun.lock` stay unchanged.
 
 [`scripts/smoke-server.mjs`](scripts/smoke-server.mjs) starts a built server with the current runtime and probes `/`, `/llms.txt`, and the signed URL error path. Run it directly with Node or Bun after a build when you need a quick production check.
 
@@ -742,7 +742,7 @@ The published tarball contains `dist`, `agent-kit`, `bin`, the Markdown pages an
 
 ## Publishing
 
-The package version is `0.6.2`. `prepack` runs `svelte-kit sync`, `svelte-package`, and `publint`, so `dist` is rebuilt from source before every publish.
+The package version is `0.6.3`. `prepack` runs `svelte-kit sync`, `svelte-package`, and `publint`, so `dist` is rebuilt from source before every publish.
 
 ```sh
 bun run prepack

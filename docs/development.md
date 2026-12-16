@@ -23,12 +23,12 @@ For maintainers and contributors in this repository. End users need [Install](in
 
 ## Commands
 
-Bun 1.4.4 is the supported toolchain for repository checks. The published package and app runtime still support Bun 1.4 or newer and Node 22.17 or newer. `engines.bun` stays at `>=1.4.0`, and the Prettier scripts remain as a fallback for Bun 1.4.0 to 1.4.3.
+Bun 1.4.5 is the supported toolchain for repository checks. The published package and app runtime still support Bun 1.4 or newer and Node 22.17 or newer. `engines.bun` stays at `>=1.4.0`, and the Prettier scripts remain as a fallback for Bun 1.4.0 to 1.4.4.
 
 | Command                    | Result                                                                                                                          |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `bun run dev`              | Vite dev server and showcase at `http://localhost:5173`                                                                         |
-| `bun run check:types`      | Fast TypeScript-only check through the Bun 1.4.4 built-in `bun check --no-script`                                               |
+| `bun run check:types`      | Fast TypeScript-only check through the Bun 1.4.5 built-in `bun check --no-script`                                               |
 | `bun run check`            | `svelte-kit sync` plus strict `svelte-check`. Run after route or type changes                                                   |
 | `bun run test`             | Offline Vitest suite in `tests/`. Use this, not the built-in `bun test`                                                         |
 | `bun run test:live`        | Opt-in ElevenLabs API tests. Needs `ELEVENLABS_LIVE_TESTS=1`, `ELEVENLABS_API_KEY`, and `ELEVENLABS_AGENT_ID`. Never runs in CI |
@@ -50,10 +50,10 @@ Bun 1.4.4 is the supported toolchain for repository checks. The published packag
 - Environment variables are declared in `src/env.ts` and consumed from `$app/env/public`. `ELEVENLABS_API_KEY` stays out of `src/env.ts` and every `PUBLIC_*` variable. Only `src/routes/api/signed-url/+server.ts` reads it, from `process.env`.
 - Prerendering is enabled only for the Pages mode, in `src/routes/+layout.ts`. The base path is read from `PAGES_BASE_PATH` because SvelteKit reloads the Vite config after the build without the original mode.
 - `bunfig.toml` sets a three day minimum release age for newly resolved dependencies. Versions already pinned in `bun.lock` stay unchanged, so frozen installs stay reproducible. `bun outdated` marks guesses past that window with an asterisk.
-- TypeScript stays on the 6.x line (`^6.0.3`). `svelte-check` 4.7.9 declares peer `typescript` `^5.0.0 || ^6.0.0`, and `@sveltejs/package` 3.0.3 declares peer `^6.0.0`. TypeScript 7 releases exist, but the check tooling does not accept them yet. Recheck both peer ranges before moving.
-- `@types/node` stays on the 24 line (`^24.19.4`). The minimum supported runtime is Node 22.17, so the newest types major is deliberately not adopted here. Recheck when the minimum runtime moves.
+- TypeScript stays on the stable 6.x line (`^6.0.3`). SvelteKit 3.5.3 and `svelte-check` 4.8.1 accept TypeScript 6 or TypeScript 7.1 or later (SvelteKit also accepts a compatible `tsrs` when `typescript` cannot be loaded) for generating route types and validating `tsconfig.json`. That support is integrated through the Kit upgrade, but this repo does not adopt a TypeScript 7.1 release yet: 7.1 is still a release candidate, the stable 7.0.2 release is below the 7.1 floor, `@sveltejs/package` 3.0.3 declares peer `^6.0.0` for publishing type generation, and `typescript-eslint` 8.76.0 declares peer `>=4.8.4 <6.1.0`. No experimental TypeScript 7 or `tsrs` alias and no `--tsgo` check mode are used. Recheck the stable release and both peer ranges before moving.
+- `@types/node` stays on the 24 line (`^24.19.5`). The minimum supported runtime is Node 22.17, so the newest types major is deliberately not adopted here. Recheck when the minimum runtime moves.
 - `bun fmt` and the Prettier fallback both check the whole repo. Avoid reformatting untouched files just to get a green run, and keep the fontsource imports bare so both formatters resolve the stylesheet.
-- `prettier-plugin-svelte` is pinned at 4.1.1. Version 4.2.0 wraps table markup differently from the formatter embedded in Bun 1.4.4, so no single output passes both checks. Recheck when a Bun release ships a newer embedded formatter.
+- `prettier-plugin-svelte` is at 4.2.0. The formatter embedded in Bun 1.4.5 wraps Svelte markup the same way as plugin 4.2.0, so `bun fmt` and the Prettier fallback agree. Contributors on Bun 1.4.4 or older should use the Prettier fallback scripts.
 
 ## Documentation maintenance
 
@@ -94,7 +94,7 @@ The refresh workflow keys off changes to `docs`, `README.md`, `context7.json`, `
 5. Run `bun run build` and `bun run build:pages`.
 6. Run `bun run test:server:node` and `bun run test:server:bun` when server code changed.
 7. Inspect the tarball: `bun pm pack` should include `dist`, `agent-kit`, `bin`, and the Markdown `docs`, and should exclude `docs/media`.
-8. Run `bun outdated` and confirm every remaining entry is intentional. A TypeScript entry held back by the peer ranges above is expected. Document intentional holds in the changelog.
+8. Run `bun outdated` and confirm every remaining entry is intentional. A TypeScript entry held back until a stable 7.1 release and wider peer ranges above, and an `@types/node` major held back by the minimum runtime, are expected. Document intentional holds in the changelog.
 9. Try the showcase locally (`bun run dev`) with a microphone, and the `/demo` page in a static build.
 10. Confirm `context7.json` still describes the library accurately, and that `docs/docs.json` navigation matches the files in `docs`. Optionally preview with `npx @upstash/docs7 dev docs`.
 11. Merge to `main`. The release workflow tags the new version, publishes the GitHub release with the tarball, deploys Pages, and the Context7 refresh workflow picks up the docs changes.

@@ -52,16 +52,16 @@
 				<tr><td><code>200</code></td><td>Signed URL created.</td></tr>
 				<tr><td><code>400</code></td><td>Missing or malformed agent id.</td></tr>
 				<tr><td><code>404</code></td><td>ElevenLabs could not find the agent.</td></tr>
-				<tr
-					><td><code>500</code></td><td
-						><code>ELEVENLABS_API_KEY</code> is missing on the server.</td
-					></tr
-				>
-				<tr
-					><td><code>502</code></td><td
-						>Upstream rejection, unexpected payload, or network failure.</td
-					></tr
-				>
+				<tr>
+					<td><code>500</code></td><td>
+						<code>ELEVENLABS_API_KEY</code> is missing on the server.
+					</td>
+				</tr>
+				<tr>
+					<td><code>502</code></td><td>
+						Upstream rejection, unexpected payload, or network failure.
+					</td>
+				</tr>
 				<tr><td><code>503</code></td><td>ElevenLabs is rate limiting the request.</td></tr>
 				<tr><td><code>499</code></td><td>The client cancelled the request.</td></tr>
 			</tbody>

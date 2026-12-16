@@ -71,7 +71,7 @@ The microphone requires HTTPS or localhost. The controller reports an
 `insecure-context` error when the page is not in a secure context.
 
 The library has no Bun only runtime dependency. The repository checks use Bun
-1.4.4 for `bun fmt` and `bun check`, but an app can use the package from Bun 1.4
+1.4.5 for `bun fmt` and `bun check`, but an app can use the package from Bun 1.4
 or from Node 22.17 without those commands.
 
 ## Install

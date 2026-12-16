@@ -137,9 +137,9 @@
 	</p>
 	<p>
 		The same topics also live as Markdown in the <code>docs</code> folder of the
-		<a href="https://github.com/GABRYCA/svelte-elevenlabs/tree/main/docs" rel="noreferrer"
-			>repository</a
-		>, configured for Docs7 and parsed as the Context7 library
+		<a href="https://github.com/GABRYCA/svelte-elevenlabs/tree/main/docs" rel="noreferrer">
+			repository
+		</a>, configured for Docs7 and parsed as the Context7 library
 		<code>/gabryca/svelte-elevenlabs</code> through <code>context7.json</code>. Pushes that change
 		the folder refresh the Context7 library when the repository secret is set.
 	</p>
@@ -149,9 +149,9 @@
 		<a href={resolve('/docs/install')}>
 			<span class="docs-index__meta">Start here</span>
 			<span class="docs-index__label">Install</span>
-			<span class="docs-index__copy"
-				>Add the package, set the server key, and verify the build.</span
-			>
+			<span class="docs-index__copy">
+				Add the package, set the server key, and verify the build.
+			</span>
 		</a>
 		<a href={resolve('/docs/quickstart')}>
 			<span class="docs-index__meta">First session</span>
@@ -161,9 +161,9 @@
 		<a href={resolve('/docs/sessions')}>
 			<span class="docs-index__meta">Guide</span>
 			<span class="docs-index__label">Sessions</span>
-			<span class="docs-index__copy"
-				>Lifecycle, transcripts, text turns, feedback, and cleanup.</span
-			>
+			<span class="docs-index__copy">
+				Lifecycle, transcripts, text turns, feedback, and cleanup.
+			</span>
 		</a>
 		<a href={resolve('/docs/audio')}>
 			<span class="docs-index__meta">Guide</span>

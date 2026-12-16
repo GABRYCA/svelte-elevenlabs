@@ -25,27 +25,26 @@
 				<tr><th scope="col">Requirement</th><th scope="col">Version or note</th></tr>
 			</thead>
 			<tbody>
-				<tr
-					><td><code>node</code></td><td>22.17 or newer for the server build and package tooling</td
-					></tr
-				>
-				<tr
-					><td><code>bun</code></td><td
-						>1.4 or newer for the package. Repository checks use 1.4.4 features with a Prettier
-						fallback.</td
-					></tr
-				>
+				<tr>
+					<td><code>node</code></td><td>22.17 or newer for the server build and package tooling</td>
+				</tr>
+				<tr>
+					<td><code>bun</code></td><td>
+						1.4 or newer for the package. Repository checks use 1.4.5 features with a Prettier
+						fallback.
+					</td>
+				</tr>
 				<tr><td><code>svelte</code></td><td>5.x peer dependency</td></tr>
-				<tr
-					><td><code>sveltekit</code></td><td
-						>Optional. Needed only for the signed URL server route.</td
-					></tr
-				>
-				<tr
-					><td>Browser</td><td
-						>WebSocket; for voice, Web Audio, getUserMedia, and a secure context</td
-					></tr
-				>
+				<tr>
+					<td><code>sveltekit</code></td><td>
+						Optional. Needed only for the signed URL server route.
+					</td>
+				</tr>
+				<tr>
+					<td>Browser</td><td>
+						WebSocket; for voice, Web Audio, getUserMedia, and a secure context
+					</td>
+				</tr>
 				<tr><td>ElevenLabs</td><td>An agent id and, for signed mode, a workspace API key</td></tr>
 			</tbody>
 		</table>
@@ -145,7 +144,7 @@ PUBLIC_ELEVENLABS_AGENT_ID=agent_examplePublicId`}
 		<li>
 			<p>
 				Import the controller in a component and run your type check. In this repository,
-				<code>bun run check:types</code> is the fast Bun 1.4.4 TypeScript pass, and
+				<code>bun run check:types</code> is the fast Bun 1.4.5 TypeScript pass, and
 				<code>bun run check</code> adds the full Svelte diagnostics.
 			</p>
 			<p>

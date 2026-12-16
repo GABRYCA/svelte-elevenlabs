@@ -69,42 +69,42 @@ bunx svelte-elevenlabs agents install claude --force`}
 				<tr><th scope="col">Name</th><th scope="col">Tool</th><th scope="col">Destination</th></tr>
 			</thead>
 			<tbody>
-				<tr
-					><td><code>claude</code></td><td>Claude Code</td><td
-						><code>.claude/skills/svelte-elevenlabs/SKILL.md</code></td
-					></tr
-				>
-				<tr
-					><td><code>cursor</code></td><td>Cursor</td><td
-						><code>.cursor/rules/svelte-elevenlabs.mdc</code></td
-					></tr
-				>
-				<tr
-					><td><code>opencode</code></td><td>OpenCode</td><td
-						><code>.opencode/skills/svelte-elevenlabs/SKILL.md</code></td
-					></tr
-				>
-				<tr
-					><td><code>copilot</code></td><td>GitHub Copilot</td><td
-						><code>.github/copilot-instructions.md</code></td
-					></tr
-				>
-				<tr
-					><td><code>windsurf</code></td><td>Windsurf</td><td
-						><code>.windsurf/rules/svelte-elevenlabs.md</code></td
-					></tr
-				>
-				<tr
-					><td><code>cline</code></td><td>Cline</td><td
-						><code>.clinerules/svelte-elevenlabs.md</code></td
-					></tr
-				>
+				<tr>
+					<td><code>claude</code></td><td>Claude Code</td><td>
+						<code>.claude/skills/svelte-elevenlabs/SKILL.md</code>
+					</td>
+				</tr>
+				<tr>
+					<td><code>cursor</code></td><td>Cursor</td><td>
+						<code>.cursor/rules/svelte-elevenlabs.mdc</code>
+					</td>
+				</tr>
+				<tr>
+					<td><code>opencode</code></td><td>OpenCode</td><td>
+						<code>.opencode/skills/svelte-elevenlabs/SKILL.md</code>
+					</td>
+				</tr>
+				<tr>
+					<td><code>copilot</code></td><td>GitHub Copilot</td><td>
+						<code>.github/copilot-instructions.md</code>
+					</td>
+				</tr>
+				<tr>
+					<td><code>windsurf</code></td><td>Windsurf</td><td>
+						<code>.windsurf/rules/svelte-elevenlabs.md</code>
+					</td>
+				</tr>
+				<tr>
+					<td><code>cline</code></td><td>Cline</td><td>
+						<code>.clinerules/svelte-elevenlabs.md</code>
+					</td>
+				</tr>
 				<tr><td><code>gemini</code></td><td>Gemini CLI</td><td><code>GEMINI.md</code></td></tr>
-				<tr
-					><td><code>agents</code></td><td>Codex, OpenCode, Jules, and other AGENTS.md tools</td><td
-						><code>AGENTS.md</code></td
-					></tr
-				>
+				<tr>
+					<td><code>agents</code></td><td>Codex, OpenCode, Jules, and other AGENTS.md tools</td><td>
+						<code>AGENTS.md</code>
+					</td>
+				</tr>
 			</tbody>
 		</table>
 	</div>
@@ -162,9 +162,9 @@ Report findings before changing files.`}
 	<h2 id="manual">Manual setup</h2>
 	<p>
 		If you cannot run the CLI, copy
-		<a href="https://github.com/GABRYCA/svelte-elevenlabs/blob/main/agent-kit/instructions.md"
-			>the canonical guide</a
-		>
+		<a href="https://github.com/GABRYCA/svelte-elevenlabs/blob/main/agent-kit/instructions.md">
+			the canonical guide
+		</a>
 		into the file your tool reads. For Claude Code or OpenCode, add this frontmatter above the guide:
 	</p>
 	<CodeBlock

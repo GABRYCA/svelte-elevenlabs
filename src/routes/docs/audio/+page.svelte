@@ -28,44 +28,42 @@
 		<table class="docs-table">
 			<caption>Supported audio format ids</caption>
 			<thead>
-				<tr
-					><th scope="col">Format</th><th scope="col">Encoding</th><th scope="col">Rate</th><th
-						scope="col">Notes</th
-					></tr
-				>
+				<tr>
+					<th scope="col">Format</th><th scope="col">Encoding</th><th scope="col">Rate</th><th
+						scope="col"
+					>
+						Notes
+					</th>
+				</tr>
 			</thead>
 			<tbody>
-				<tr
-					><td><code>pcm_8000</code></td><td>PCM16 little-endian</td><td>8 kHz</td><td>Mono.</td
-					></tr
-				>
-				<tr
-					><td><code>pcm_16000</code></td><td>PCM16 little-endian</td><td>16 kHz</td><td
-						>Common default.</td
-					></tr
-				>
-				<tr
-					><td><code>pcm_22050</code></td><td>PCM16 little-endian</td><td>22.05 kHz</td><td
-						>Mono.</td
-					></tr
-				>
-				<tr
-					><td><code>pcm_24000</code></td><td>PCM16 little-endian</td><td>24 kHz</td><td>Mono.</td
-					></tr
-				>
-				<tr
-					><td><code>pcm_44100</code></td><td>PCM16 little-endian</td><td>44.1 kHz</td><td>Mono.</td
-					></tr
-				>
-				<tr
-					><td><code>pcm_48000</code></td><td>PCM16 little-endian</td><td>48 kHz</td><td>Mono.</td
-					></tr
-				>
-				<tr
-					><td><code>ulaw_8000</code></td><td>G.711 µ-law</td><td>8 kHz</td><td
-						>Mono, 8-bit companded.</td
-					></tr
-				>
+				<tr>
+					<td><code>pcm_8000</code></td><td>PCM16 little-endian</td><td>8 kHz</td><td>Mono.</td>
+				</tr>
+				<tr>
+					<td><code>pcm_16000</code></td><td>PCM16 little-endian</td><td>16 kHz</td><td>
+						Common default.
+					</td>
+				</tr>
+				<tr>
+					<td><code>pcm_22050</code></td><td>PCM16 little-endian</td><td>22.05 kHz</td><td>
+						Mono.
+					</td>
+				</tr>
+				<tr>
+					<td><code>pcm_24000</code></td><td>PCM16 little-endian</td><td>24 kHz</td><td>Mono.</td>
+				</tr>
+				<tr>
+					<td><code>pcm_44100</code></td><td>PCM16 little-endian</td><td>44.1 kHz</td><td>Mono.</td>
+				</tr>
+				<tr>
+					<td><code>pcm_48000</code></td><td>PCM16 little-endian</td><td>48 kHz</td><td>Mono.</td>
+				</tr>
+				<tr>
+					<td><code>ulaw_8000</code></td><td>G.711 µ-law</td><td>8 kHz</td><td>
+						Mono, 8-bit companded.
+					</td>
+				</tr>
 			</tbody>
 		</table>
 	</div>
@@ -84,9 +82,9 @@
 	<ol class="docs-steps">
 		<li>
 			<p>
-				Capture roughly 100 milliseconds of microphone audio. The window is controlled by <code
-					>inputChunkDurationMs</code
-				>.
+				Capture roughly 100 milliseconds of microphone audio. The window is controlled by <code>
+					inputChunkDurationMs
+				</code>.
 			</p>
 		</li>
 		<li><p>Apply a low-pass filter to reduce aliasing before the sample rate change.</p></li>

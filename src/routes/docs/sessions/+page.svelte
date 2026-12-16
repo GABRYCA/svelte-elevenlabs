@@ -65,150 +65,149 @@
 				<tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Notes</th></tr>
 			</thead>
 			<tbody>
-				<tr
-					><td><code>status</code></td><td><code>ConversationStatus</code></td><td
-						>Connection lifecycle.</td
-					></tr
-				>
-				<tr
-					><td><code>mode</code></td><td><code>ConversationMode</code></td><td
-						>Single label: disconnected, connecting, ready, listening, or speaking.</td
-					></tr
-				>
-				<tr
-					><td><code>canStart</code></td><td><code>boolean</code></td><td
-						>True when the controller is disconnected.</td
-					></tr
-				>
-				<tr
-					><td><code>isSpeaking</code></td><td><code>boolean</code></td><td
-						>Agent playback is scheduled or audible.</td
-					></tr
-				>
-				<tr
-					><td><code>isListening</code></td><td><code>boolean</code></td><td
-						>Microphone is live and not muted.</td
-					></tr
-				>
-				<tr
-					><td><code>isUserSpeaking</code></td><td><code>boolean</code></td><td
-						>Local voice activity detection hears speech.</td
-					></tr
-				>
-				<tr
-					><td><code>isMuted</code></td><td><code>boolean</code></td><td
-						>Outgoing audio is stopped.</td
-					></tr
-				>
-				<tr
-					><td><code>isTextOnly</code></td><td><code>boolean</code> (getter)</td><td
-						>Current session or next session runs without audio devices.</td
-					></tr
-				>
-				<tr
-					><td><code>volume</code></td><td><code>number</code></td><td
-						>Loudest level from 0 to 1.</td
-					></tr
-				>
-				<tr
-					><td><code>inputVolume</code></td><td><code>number</code></td><td
-						>Normalized microphone level.</td
-					></tr
-				>
-				<tr
-					><td><code>outputVolume</code></td><td><code>number</code></td><td
-						>Normalized agent playback level.</td
-					></tr
-				>
-				<tr
-					><td><code>transcripts</code></td><td><code>TranscriptMessage[]</code></td><td
-						>Streaming transcript entries.</td
-					></tr
-				>
-				<tr
-					><td><code>messageCount</code></td><td><code>number</code></td><td
-						>Derived from the transcript length.</td
-					></tr
-				>
-				<tr
-					><td><code>message</code></td><td><code>TranscriptMessage | null</code></td><td
-						>Most recently created or updated entry.</td
-					></tr
-				>
-				<tr
-					><td><code>error</code></td><td><code>string | null</code></td><td>Safe to render.</td
-					></tr
-				>
-				<tr
-					><td><code>errorCode</code></td><td><code>ConversationErrorCode | null</code></td><td
-						>Stable category for UI branches.</td
-					></tr
-				>
-				<tr
-					><td><code>latency</code></td><td><code>number | null</code></td><td
-						>Latest time to first audio, in milliseconds.</td
-					></tr
-				>
-				<tr
-					><td><code>latencyHistory</code></td><td><code>number[]</code></td><td
-						>Recent measurements, oldest first. Keeps 12.</td
-					></tr
-				>
-				<tr
-					><td><code>conversationId</code></td><td><code>string | null</code></td><td
-						>ElevenLabs conversation id after negotiation.</td
-					></tr
-				>
-				<tr
-					><td><code>inputAudioFormat</code></td><td><code>AudioFormatId | null</code></td><td
-						>Negotiated microphone format.</td
-					></tr
-				>
-				<tr
-					><td><code>outputAudioFormat</code></td><td><code>AudioFormatId | null</code></td><td
-						>Negotiated agent format.</td
-					></tr
-				>
-				<tr
-					><td><code>queueStatus</code></td><td><code>QueueStatus | null</code></td><td
-						>Concurrency queue state.</td
-					></tr
-				>
-				<tr
-					><td><code>interruptions</code></td><td><code>number</code></td><td
-						>Barge-ins, deduplicated within one second.</td
-					></tr
-				>
-				<tr
-					><td><code>canSendFeedback</code></td><td><code>boolean</code></td><td
-						>Feedback is available for the current response.</td
-					></tr
-				>
-				<tr
-					><td><code>vadScore</code></td><td><code>number</code></td><td
-						>Latest server voice activity score.</td
-					></tr
-				>
-				<tr
-					><td><code>contextUsage</code></td><td
-						><code>ContextUsageServerEvent['context_usage_event'] | null</code></td
-					><td>LLM context window usage.</td></tr
-				>
-				<tr
-					><td><code>outputGain</code></td><td><code>number</code></td><td
-						>Playback gain from 0 to 1.</td
-					></tr
-				>
-				<tr
-					><td><code>inputDeviceId</code></td><td><code>string | null</code></td><td
-						>Current microphone device id.</td
-					></tr
-				>
-				<tr
-					><td><code>outputDeviceId</code></td><td><code>string | null</code></td><td
-						>Current output device id.</td
-					></tr
-				>
+				<tr>
+					<td><code>status</code></td><td><code>ConversationStatus</code></td><td>
+						Connection lifecycle.
+					</td>
+				</tr>
+				<tr>
+					<td><code>mode</code></td><td><code>ConversationMode</code></td><td>
+						Single label: disconnected, connecting, ready, listening, or speaking.
+					</td>
+				</tr>
+				<tr>
+					<td><code>canStart</code></td><td><code>boolean</code></td><td>
+						True when the controller is disconnected.
+					</td>
+				</tr>
+				<tr>
+					<td><code>isSpeaking</code></td><td><code>boolean</code></td><td>
+						Agent playback is scheduled or audible.
+					</td>
+				</tr>
+				<tr>
+					<td><code>isListening</code></td><td><code>boolean</code></td><td>
+						Microphone is live and not muted.
+					</td>
+				</tr>
+				<tr>
+					<td><code>isUserSpeaking</code></td><td><code>boolean</code></td><td>
+						Local voice activity detection hears speech.
+					</td>
+				</tr>
+				<tr>
+					<td><code>isMuted</code></td><td><code>boolean</code></td><td>
+						Outgoing audio is stopped.
+					</td>
+				</tr>
+				<tr>
+					<td><code>isTextOnly</code></td><td><code>boolean</code> (getter)</td><td>
+						Current session or next session runs without audio devices.
+					</td>
+				</tr>
+				<tr>
+					<td><code>volume</code></td><td><code>number</code></td><td>
+						Loudest level from 0 to 1.
+					</td>
+				</tr>
+				<tr>
+					<td><code>inputVolume</code></td><td><code>number</code></td><td>
+						Normalized microphone level.
+					</td>
+				</tr>
+				<tr>
+					<td><code>outputVolume</code></td><td><code>number</code></td><td>
+						Normalized agent playback level.
+					</td>
+				</tr>
+				<tr>
+					<td><code>transcripts</code></td><td><code>TranscriptMessage[]</code></td><td>
+						Streaming transcript entries.
+					</td>
+				</tr>
+				<tr>
+					<td><code>messageCount</code></td><td><code>number</code></td><td>
+						Derived from the transcript length.
+					</td>
+				</tr>
+				<tr>
+					<td><code>message</code></td><td><code>TranscriptMessage | null</code></td><td>
+						Most recently created or updated entry.
+					</td>
+				</tr>
+				<tr>
+					<td><code>error</code></td><td><code>string | null</code></td><td>Safe to render.</td>
+				</tr>
+				<tr>
+					<td><code>errorCode</code></td><td><code>ConversationErrorCode | null</code></td><td>
+						Stable category for UI branches.
+					</td>
+				</tr>
+				<tr>
+					<td><code>latency</code></td><td><code>number | null</code></td><td>
+						Latest time to first audio, in milliseconds.
+					</td>
+				</tr>
+				<tr>
+					<td><code>latencyHistory</code></td><td><code>number[]</code></td><td>
+						Recent measurements, oldest first. Keeps 12.
+					</td>
+				</tr>
+				<tr>
+					<td><code>conversationId</code></td><td><code>string | null</code></td><td>
+						ElevenLabs conversation id after negotiation.
+					</td>
+				</tr>
+				<tr>
+					<td><code>inputAudioFormat</code></td><td><code>AudioFormatId | null</code></td><td>
+						Negotiated microphone format.
+					</td>
+				</tr>
+				<tr>
+					<td><code>outputAudioFormat</code></td><td><code>AudioFormatId | null</code></td><td>
+						Negotiated agent format.
+					</td>
+				</tr>
+				<tr>
+					<td><code>queueStatus</code></td><td><code>QueueStatus | null</code></td><td>
+						Concurrency queue state.
+					</td>
+				</tr>
+				<tr>
+					<td><code>interruptions</code></td><td><code>number</code></td><td>
+						Barge-ins, deduplicated within one second.
+					</td>
+				</tr>
+				<tr>
+					<td><code>canSendFeedback</code></td><td><code>boolean</code></td><td>
+						Feedback is available for the current response.
+					</td>
+				</tr>
+				<tr>
+					<td><code>vadScore</code></td><td><code>number</code></td><td>
+						Latest server voice activity score.
+					</td>
+				</tr>
+				<tr>
+					<td><code>contextUsage</code></td><td>
+						<code>ContextUsageServerEvent['context_usage_event'] | null</code>
+					</td><td>LLM context window usage.</td>
+				</tr>
+				<tr>
+					<td><code>outputGain</code></td><td><code>number</code></td><td>
+						Playback gain from 0 to 1.
+					</td>
+				</tr>
+				<tr>
+					<td><code>inputDeviceId</code></td><td><code>string | null</code></td><td>
+						Current microphone device id.
+					</td>
+				</tr>
+				<tr>
+					<td><code>outputDeviceId</code></td><td><code>string | null</code></td><td>
+						Current output device id.
+					</td>
+				</tr>
 			</tbody>
 		</table>
 	</div>
@@ -293,9 +292,9 @@ conversation.setVolume({ volume: 0.65 });`}
 		<code>outputGain</code>.
 	</p>
 	<p>
-		Barge-in is local and server assisted. When local voice activity crosses <code
-			>vadThreshold</code
-		>
+		Barge-in is local and server assisted. When local voice activity crosses <code>
+			vadThreshold
+		</code>
 		and <code>interruptOnUserSpeech</code> is enabled, queued playback is flushed immediately. A
 		server
 		<code>interruption</code> event does the same. The controller counts one interruption when both signals
