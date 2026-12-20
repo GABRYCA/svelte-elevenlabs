@@ -3,7 +3,7 @@ title: Introduction
 description: Documentation for the svelte-elevenlabs Svelte 5 package for ElevenLabs Conversational AI. Installation, sessions, audio, client tools, components, signed URLs, and the API reference.
 ---
 
-Documentation for `svelte-elevenlabs` version 0.6.3. The package connects a Svelte 5 component to an ElevenLabs Conversational AI agent over a WebSocket. One controller opens the session, captures microphone audio, plays streamed agent audio, tracks transcripts, and releases everything on teardown.
+Documentation for `svelte-elevenlabs` version 0.7.0. The package connects a Svelte 5 component to an ElevenLabs Conversational AI agent over a WebSocket. One controller opens the session, captures microphone audio, plays streamed agent audio, tracks transcripts, and releases everything on teardown.
 
 This folder is the Markdown source for Docs7 and for the Context7 library. The rendered site at [gabryca.github.io/svelte-elevenlabs/docs](https://gabryca.github.io/svelte-elevenlabs/docs) covers the same topics with a sidebar and search. [`llms-full.txt`](https://gabryca.github.io/svelte-elevenlabs/llms-full.txt) carries the complete reference in one file, including every option and callback. When the surfaces disagree, the exported TypeScript in `src/lib` wins.
 
@@ -27,8 +27,8 @@ This folder is the Markdown source for Docs7 and for the Context7 library. The r
 Facts worth reading before you write code:
 
 - Package name: `svelte-elevenlabs`
-- Current version in this tree: `0.6.3`
-- Peer dependency: `svelte` `^5.0.0`
+- Current version in this tree: `0.7.0`
+- Peer dependency: `svelte` `^5.40.0`
 - Runtime dependency: `esm-env` only. The documented server builds need Node 22.17 or newer, or Bun 1.4 or newer.
 - License: MIT
 - Status: independent community project, not affiliated with ElevenLabs Inc.

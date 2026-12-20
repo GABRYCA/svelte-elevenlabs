@@ -102,7 +102,7 @@ The showcase includes a focus view at [gabryca.github.io/svelte-elevenlabs/demo]
 | ----------- | ----------------------------------------------------------------------------------------------------- |
 | Node        | **22.17 or newer** for the server build and package tooling                                           |
 | Bun         | **1.4 or newer** for the package. Repository checks use **1.4.5** features, with a Prettier fallback. |
-| Svelte      | **5.x** peer dependency                                                                               |
+| Svelte      | **^5.40.0** peer dependency                                                                           |
 | SvelteKit   | **3.x** for the included showcase. The controller itself only needs Svelte.                           |
 | TypeScript  | Strict mode with no implicit `any`                                                                    |
 | Browser     | WebSocket; for voice, Web Audio, `getUserMedia`, and a secure context                                 |
@@ -120,7 +120,7 @@ bun add svelte-elevenlabs
 npm install svelte-elevenlabs
 ```
 
-The package is ESM-only and declares Svelte 5 as a peer dependency. The root entry contains Svelte components, so use a Svelte-aware bundler. For Node scripts, tests, or server code, use the Node-safe subpaths:
+The package is ESM-only and declares `svelte` `^5.40.0` as a peer dependency. The root entry contains Svelte components, so use a Svelte-aware bundler. For Node scripts, tests, or server code, use the Node-safe subpaths:
 
 ```ts
 import { parseAudioFormat, resampleLinear } from 'svelte-elevenlabs/audio';
@@ -742,7 +742,7 @@ The published tarball contains `dist`, `agent-kit`, `bin`, the Markdown pages an
 
 ## Publishing
 
-The package version is `0.6.3`. `prepack` runs `svelte-kit sync`, `svelte-package`, and `publint`, so `dist` is rebuilt from source before every publish.
+The package version is `0.7.0`. `prepack` runs `svelte-kit sync`, `svelte-package`, and `publint`, so `dist` is rebuilt from source before every publish.
 
 ```sh
 bun run prepack

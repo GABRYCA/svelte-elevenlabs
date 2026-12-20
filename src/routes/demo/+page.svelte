@@ -53,7 +53,7 @@
 	/>
 </svelte:head>
 
-<div class="demo" class:demo--focus={focus}>
+<div class={['demo', { 'demo--focus': focus }]}>
 	<header class="demo__bar">
 		<a class="demo__brand" href={resolve('/')} aria-label="svelte-elevenlabs, back to the showcase">
 			<span class="demo__mark" aria-hidden="true">

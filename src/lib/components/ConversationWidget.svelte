@@ -419,8 +419,7 @@
 
 		<button
 			type="submit"
-			class="se-widget__primary"
-			class:se-widget__primary--stop={active}
+			class={['se-widget__primary', { 'se-widget__primary--stop': active }]}
 			aria-busy={busy}
 		>
 			<span class="se-widget__primary-lamp" aria-hidden="true"></span>

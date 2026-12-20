@@ -29,7 +29,7 @@ The root entry contains Svelte components, so use it with a Svelte-aware bundler
 | ----------- | -------------------------------------------------------------------------------------------- |
 | Node        | 22.17 or newer for the server build and package tooling                                      |
 | Bun         | 1.4 or newer for the package. Repository checks use 1.4.5 features with a Prettier fallback. |
-| Svelte      | 5.x peer dependency                                                                          |
+| Svelte      | ^5.40.0 peer dependency                                                                      |
 | SvelteKit   | Optional. Needed only for the signed URL server route and the showcase.                      |
 | TypeScript  | Strict mode recommended. The package ships declarations.                                     |
 | Browser     | WebSocket. Voice sessions also need Web Audio, `getUserMedia`, and a secure context.         |
@@ -49,7 +49,7 @@ bun add svelte-elevenlabs
 npm install svelte-elevenlabs
 ```
 
-The package is ESM only and declares Svelte 5 as a peer dependency.
+The package is ESM only and declares `svelte` `^5.40.0` as a peer dependency.
 
 Published subpaths:
 

@@ -539,9 +539,13 @@
 								<legend>Credential route</legend>
 								<div class="auth__options">
 									<label
-										class="auth__option"
-										class:is-active={authMode === 'signed'}
-										class:is-disabled={staticHosting}
+										class={[
+											'auth__option',
+											{
+												'is-active': authMode === 'signed',
+												'is-disabled': staticHosting
+											}
+										]}
 									>
 										<input
 											type="radio"
@@ -556,7 +560,7 @@
 											<small>{staticHosting ? 'local build only' : 'server route'}</small>
 										</span>
 									</label>
-									<label class="auth__option" class:is-active={authMode === 'public'}>
+									<label class={['auth__option', { 'is-active': authMode === 'public' }]}>
 										<input type="radio" name="auth-mode" value="public" bind:group={authMode} />
 										<span class="auth__radio" aria-hidden="true"></span>
 										<span>
@@ -567,7 +571,7 @@
 								</div>
 							</fieldset>
 
-							<label class="mode-toggle" class:is-disabled={active}>
+							<label class={['mode-toggle', { 'is-disabled': active }]}>
 								<input type="checkbox" bind:checked={textOnly} disabled={active} />
 								<span class="mode-toggle__box" aria-hidden="true"></span>
 								<span>
@@ -578,8 +582,7 @@
 
 							<button
 								type="submit"
-								class="connect"
-								class:connect--active={active}
+								class={['connect', { 'connect--active': active }]}
 								disabled={startDisabled}
 								aria-busy={conversation.status === 'connecting'}
 							>
@@ -1013,8 +1016,8 @@
 								</button>
 							</div>
 							<p>
-								Peer dependency: Svelte 5. The library is ESM-only and publishes its TypeScript
-								surface. The package tooling runs on Node 22.17+ or Bun 1.4+.
+								Peer dependency: svelte ^5.40.0. The library is ESM-only and publishes its
+								TypeScript surface. The package tooling runs on Node 22.17+ or Bun 1.4+.
 							</p>
 						</div>
 

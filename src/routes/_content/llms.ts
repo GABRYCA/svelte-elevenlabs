@@ -56,7 +56,7 @@ This file is a compact map for language models and coding agents. The complete r
 - Package: svelte-elevenlabs
 - Version: ${packageVersion}
 - License: MIT
-- Peer dependency: Svelte 5
+- Peer dependency: svelte ^5.40.0
 - Session runtime: browser with WebSocket, and Web Audio for voice
 - Server runtime: Node 22.17 or newer, or Bun 1.4 or newer
 

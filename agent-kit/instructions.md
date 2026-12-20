@@ -60,7 +60,7 @@ codes.
 
 | Requirement | Version or note                                                             |
 | ----------- | --------------------------------------------------------------------------- |
-| Svelte      | 5.x peer dependency                                                         |
+| Svelte      | ^5.40.0 peer dependency                                                     |
 | SvelteKit   | Optional, needed for the signed URL route and server rendering              |
 | Node        | 22.17 or newer for a server build and package tooling                       |
 | Bun         | 1.4 or newer for the included repository scripts                            |

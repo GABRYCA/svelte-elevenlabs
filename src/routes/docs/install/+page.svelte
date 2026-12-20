@@ -34,7 +34,7 @@
 						fallback.
 					</td>
 				</tr>
-				<tr><td><code>svelte</code></td><td>5.x peer dependency</td></tr>
+				<tr><td><code>svelte</code></td><td><code>^5.40.0</code> peer dependency</td></tr>
 				<tr>
 					<td><code>sveltekit</code></td><td>
 						Optional. Needed only for the signed URL server route.

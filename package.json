@@ -1,6 +1,6 @@
 {
 	"name": "svelte-elevenlabs",
-	"version": "0.6.3",
+	"version": "0.7.0",
 	"description": "A community-driven Svelte 5 library and starter kit for ElevenLabs Conversational AI and low-latency audio streaming.",
 	"license": "MIT",
 	"author": "AnonymousGCA (https://github.com/GABRYCA)",
@@ -99,7 +99,7 @@
 		"./package.json": "./package.json"
 	},
 	"peerDependencies": {
-		"svelte": "^5.0.0"
+		"svelte": "^5.40.0"
 	},
 	"publishConfig": {
 		"access": "public"
@@ -115,7 +115,7 @@
 		"@sveltejs/package": "^3.0.3",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"@tailwindcss/vite": "^4.3.5",
-		"@types/node": "^24.19.5",
+		"@types/node": "^26.6.12",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
@@ -124,7 +124,7 @@
 		"prettier-plugin-svelte": "4.2.0",
 		"prettier-plugin-tailwindcss": "^0.8.1",
 		"publint": "^0.3.25",
-		"svelte": "^5.61.1",
+		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.1",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^6.0.3",

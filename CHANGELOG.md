@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-21
+
+### Changed
+
+- Updated the outdated dev dependencies reported by `bun outdated`: `svelte` from 5.61.1 to 5.63.0, and `@types/node` from the `^24.19.5` line to `^26.6.12`. The `@types/node` types are development-only tooling types and do not change the supported runtimes: `engines` stays at Node 22.17 or newer and Bun 1.4 or newer. TypeScript stays on the stable `^6.0.3` line for the peer reasons recorded under 0.6.3. The Svelte update was taken ahead of the three day minimum release age in `bunfig.toml` so the new compiler warnings could be fixed in the same release; frozen installs keep using the pinned lockfile versions.
+- Raised the `svelte` peer dependency from `^5.0.0` to `^5.40.0`. The published package ships Svelte source that consumers compile with their own Svelte version: the shipped context module already used `createContext` (available since Svelte 5.40), and the components now use object and array values in the `class` attribute (available since Svelte 5.16), so 5.40 is the honest minimum for the shipped source. Consumers on older Svelte 5 releases should upgrade Svelte before upgrading this package.
+- Updated every documentation surface that states the peer range or the package version: the Markdown docs and their rendered pages, the README requirements table, the generated `llms.txt` content, `context7.json`, and the agent kit requirements table. The development guide now records the peer floor rule for future Svelte APIs adopted in `src/lib`.
+- Bumped the package version from `0.6.3` to `0.7.0`.
+
+### Fixed
+
+- Removed the deprecated `class:` directives that the Svelte 5.63 build warned about (`class_directive_deprecated`): the `ConversationWidget` primary button stop state, the showcase auth option and mode toggle labels, the showcase connect button active state, and the demo focus wrapper. Each element now uses a single `class` attribute with an array and an object value, and renders the same classes as before. The build no longer emits class directive warnings.
+
 ## [0.6.3] - 2026-12-16
 
 ### Changed

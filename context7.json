@@ -1,7 +1,7 @@
 {
 	"$schema": "https://context7.com/schema/context7.json",
 	"projectTitle": "svelte-elevenlabs",
-	"description": "svelte-elevenlabs is a Svelte 5 library for ElevenLabs Conversational AI. One reactive controller opens a voice or text session over WebSocket, captures microphone audio with AudioWorklet, plays streamed PCM or u-law audio, and handles transcripts, client tools, and signed URLs. MIT licensed, peer dependency svelte ^5.0.0.",
+	"description": "svelte-elevenlabs is a Svelte 5 library for ElevenLabs Conversational AI. One reactive controller opens a voice or text session over WebSocket, captures microphone audio with AudioWorklet, plays streamed PCM or u-law audio, and handles transcripts, client tools, and signed URLs. MIT licensed, peer dependency svelte ^5.40.0.",
 	"folders": ["docs"],
 	"excludeFolders": ["docs/media"],
 	"rules": [
